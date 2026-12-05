@@ -8,7 +8,7 @@ import com.ragin.bdd.cucumber.core.ScenarioStateContext.scenarioContextFileMap
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.scenarioContextMap
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.uriPath
 import com.ragin.bdd.cucumber.rest.extensions.asMultiValueMap
-import com.ragin.bdd.cucumber.rest.httpclient.ClientHttpRequestFactory
+import com.ragin.bdd.cucumber.rest.httpclient.BddRestClient
 import com.ragin.bdd.cucumber.rest.utils.RequestLoggerUtils
 import com.ragin.bdd.cucumber.rest.utils.ServiceUrlResolver
 import com.ragin.bdd.cucumber.rest.utils.UrlUtils
@@ -18,26 +18,21 @@ import com.ragin.bdd.cucumber.utils.RESTCommunicationUtils.prepareDynamicURLWith
 import io.cucumber.datatable.DataTable
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.postForEntity
 import org.springframework.core.env.Environment
 import org.springframework.core.io.ByteArrayResource
-import org.springframework.http.HttpEntity
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.http.MediaType.MULTIPART_FORM_DATA
 import org.springframework.http.ResponseEntity
-import org.springframework.http.client.ClientHttpResponse
 import org.springframework.util.LinkedMultiValueMap
 import org.springframework.util.MultiValueMap
-import org.springframework.web.client.DefaultResponseErrorHandler
 import org.springframework.web.client.HttpServerErrorException
-import java.io.IOException
 
 abstract class BaseRESTExecutionGlue(
     jsonUtils: BddJsonUtils,
     bddProperties: BddProperties,
-    val restTemplate: TestRestTemplate
+    val restClient: BddRestClient
 ) : BaseCucumberCore(
     jsonUtils = jsonUtils,
     bddProperties = bddProperties
@@ -49,8 +44,6 @@ abstract class BaseRESTExecutionGlue(
      */
     @Autowired(required = false)
     protected var environment: Environment? = null
-    protected val clientHttpRequestFactory = ClientHttpRequestFactory(bddProperties = bddProperties)
-
     private val requestLogger = RequestLoggerUtils(options = bddProperties.logging)
 
     private val serviceUrlResolver: ServiceUrlResolver? by lazy {
@@ -68,16 +61,10 @@ abstract class BaseRESTExecutionGlue(
             )
         }
 
+        // A new request factory per scenario, so that a proxy of the previous scenario is not kept.
         // https://stackoverflow.com/questions/16748969/java-net-httpretryexception-cannot-retry-due-to-server-authentication-in-strea
         // https://github.com/spring-projects/spring-framework/issues/14004
-        restTemplate.restTemplate.requestFactory = clientHttpRequestFactory.createRequestFactory()
-        restTemplate.restTemplate.errorHandler = object : DefaultResponseErrorHandler() {
-            @Throws(IOException::class)
-            override fun hasError(response: ClientHttpResponse): Boolean {
-                val statusCode = response.statusCode
-                return statusCode.is5xxServerError
-            }
-        }
+        restClient.rebuild()
     }
 
     protected fun setLatestResponse(latestResponse: ResponseEntity<String>?) {
@@ -116,14 +103,9 @@ abstract class BaseRESTExecutionGlue(
         // Prepare headers
         val headers = createHTTPHeader(addAuthorisation = authorized)
 
-        // create HttpEntity
         val body: String? = editableBody
 
-        var httpEntity = HttpEntity<String>(headers)
-        if (httpMethod != HttpMethod.GET && !body.isNullOrEmpty()) {
-            // there was a body...replace with new entity with body
-            httpEntity = HttpEntity(body, headers)
-        }
+        val requestBody = body.takeIf { httpMethod != HttpMethod.GET && !it.isNullOrEmpty() }
         // Resolved outside of runCatching so that a configuration error surfaces as itself instead
         // of being turned into a missing response by handleRestError.
         val targetUrl = targetUrlFor(path = path)
@@ -132,9 +114,12 @@ abstract class BaseRESTExecutionGlue(
         val startedAt = System.currentTimeMillis()
         runCatching {
             setLatestResponse(
-                // Not the reified exchange<String>(): inlined into this lambda, Kotlin generates a class that
-                // the JVM rejects on getDeclaringClass(), which Cucumber 8 calls for every glue class.
-                latestResponse = restTemplate.exchange(targetUrl, httpMethod, httpEntity, String::class.java)
+                latestResponse = exchange(
+                    httpMethod = httpMethod,
+                    url = targetUrl,
+                    headers = headers,
+                    body = requestBody
+                )
             )
         }.onFailure { error ->
             handleRestError(error = error)
@@ -176,7 +161,6 @@ abstract class BaseRESTExecutionGlue(
             }
         }
 
-        val request = HttpEntity(formDataMap, headers)
         // Resolved outside of runCatching so that a configuration error surfaces as itself instead
         // of being turned into a missing response by handleRestError.
         val targetUrl = targetUrlFor(path = path)
@@ -185,9 +169,11 @@ abstract class BaseRESTExecutionGlue(
         val startedAt = System.currentTimeMillis()
         runCatching {
             setLatestResponse(
-                latestResponse = restTemplate.postForEntity<String>(
+                latestResponse = exchange(
+                    httpMethod = HttpMethod.POST,
                     url = targetUrl,
-                    request = request
+                    headers = headers,
+                    body = formDataMap
                 )
             )
         }.onFailure { error ->
@@ -222,8 +208,6 @@ abstract class BaseRESTExecutionGlue(
             }
         }
 
-        // create HttpEntity
-        val httpEntity = HttpEntity(map, headers)
         // Resolved outside of runCatching so that a configuration error surfaces as itself instead
         // of being turned into a missing response by handleRestError.
         val targetUrl = targetUrlFor(path = path)
@@ -237,9 +221,7 @@ abstract class BaseRESTExecutionGlue(
         val startedAt = System.currentTimeMillis()
         runCatching {
             setLatestResponse(
-                // Not the reified exchange<String>(): inlined into this lambda, Kotlin generates a class that
-                // the JVM rejects on getDeclaringClass(), which Cucumber 8 calls for every glue class.
-                latestResponse = restTemplate.exchange(targetUrl, HttpMethod.POST, httpEntity, String::class.java)
+                latestResponse = exchange(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers, body = map)
             )
         }.onFailure { error ->
             handleRestError(error = error)
@@ -248,11 +230,35 @@ abstract class BaseRESTExecutionGlue(
     }
 
     /**
+     * Sends the request and returns the response whatever its status, so that a 4xx or 5xx is
+     * checked by the steps instead of failing the call.
+     *
+     * Not the reified Kotlin extensions of the client: inlined into a lambda, Kotlin generates a class that
+     * the JVM rejects on getDeclaringClass(), which Cucumber 8 calls for every glue class.
+     *
+     * @param body  request body, or `null` to send none
+     */
+    protected fun exchange(
+        httpMethod: HttpMethod,
+        url: String,
+        headers: HttpHeaders,
+        body: Any?
+    ): ResponseEntity<String> {
+        val request = restClient.client.method(httpMethod).uri(url).headers { it.addAll(headers) }
+        if (body != null) {
+            request.body(body)
+        }
+        return request.exchangeForRequiredValue { _, response ->
+            ResponseEntity(response.bodyTo(String::class.java), response.headers, response.statusCode)
+        }
+    }
+
+    /**
      * Builds the URL the request is sent to.
      *
      * The service is picked from the path or from the service the scenario selected explicitly.
      * When no service matches, the URL is built from `cucumbertest.server.*` exactly as before,
-     * which keeps a relative path relative so that the TestRestTemplate resolves it against the
+     * which keeps a relative path relative so that the REST client resolves it against the
      * application under test.
      *
      * @param path  requested path with all placeholders already replaced

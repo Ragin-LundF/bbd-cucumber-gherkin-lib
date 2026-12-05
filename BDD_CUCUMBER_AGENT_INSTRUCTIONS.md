@@ -33,8 +33,8 @@ Coordinates: `io.github.ragin-lundf`.
 | BOM                           | `bdd-cucumber-gherkin-lib-bom`      | version alignment                                |
 
 `cucumber-java`, `cucumber-spring`, `cucumber-junit-platform-engine`, `json-unit` and `json-path`
-come in transitively (`api` scope). You still add `spring-boot-starter-test` (or the
-`resttestclient` starter), and for DB tests a datasource + `spring-boot-starter-liquibase`.
+come in transitively (`api` scope). You still add `spring-boot-starter-test`, and for DB tests a
+datasource + `spring-boot-starter-liquibase`. The library requires Spring Boot 4.2 or later.
 
 The security module is deliberately **not** part of the `bdd-cucumber-gherkin-lib` bundle: it needs
 Docker and is only useful for the runner that executes the scan. Add it explicitly, next to the
@@ -114,8 +114,9 @@ and only for the runner that executes the scan (§7).
 ### 2.3 Spring context class
 
 One class per test module, annotated `@CucumberContextConfiguration`. It wires the Spring Boot app,
-`BddJsonUtils`, the library's `@ConfigurationProperties`, a `TestRestTemplate`, and every custom
-matcher / date format you add.
+`BddJsonUtils`, the library's `@ConfigurationProperties`, and every custom matcher / date format you
+add. The REST client is registered by the library itself (`BddRestClient`), no
+`@AutoConfigureTestRestTemplate` is needed.
 
 ```kotlin
 @CucumberContextConfiguration
@@ -134,7 +135,6 @@ matcher / date format you add.
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = ["spring.main.allow-bean-definition-overriding=true"]
 )
-@AutoConfigureTestRestTemplate
 class CreateContextHooks {
     @Before
     fun springDummyForConfiguration() = Unit

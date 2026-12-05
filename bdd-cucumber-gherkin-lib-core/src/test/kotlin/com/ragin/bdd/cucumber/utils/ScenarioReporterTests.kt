@@ -139,7 +139,7 @@ internal class ScenarioReporterTests {
         val formatted = BddJacksonUtils.prettyPrintOrRaw(json = """{"name":"John","ids":["a","b"]}""")
 
         assertTrue(actual = formatted.contains(other = "\n"))
-        assertTrue(actual = formatted.contains(other = "\"name\" : \"John\""))
+        assertTrue(actual = formatted.contains(other = """"name" : "John""""))
     }
 
     @Test

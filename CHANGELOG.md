@@ -1,3 +1,31 @@
+# Release 4.0.0
+
+## Breaking changes
+
+### Spring Boot 4.2 is required
+This is a pure Spring Boot 4 release. Older Spring Boot versions are no longer supported.
+See [MIGRATION.md](MIGRATION.md) for what to change.
+
+### `RestClient` instead of the deprecated `TestRestTemplate`
+Spring Boot 4.2 deprecated `TestRestTemplate` (removal in 4.4) and Spring Framework 7.1 deprecated `RestTemplate`
+and `DefaultResponseErrorHandler`. The REST glue now sends its requests with Spring's `RestClient`, held by the new
+`BddRestClient` bean. The library registers it by auto-configuration (`RestClientBeanConfig`), so
+`@AutoConfigureTestRestTemplate` is no longer needed in the `@CucumberContextConfiguration` class. Feature files, steps
+and the `cucumberTest.*` configuration are unchanged.
+
+Only projects that extend the library are affected:
+- the REST glue classes and `SecurityScanHooks` take `restClient: BddRestClient` instead of
+  `restTemplate: TestRestTemplate`
+- `BaseRESTExecutionGlue.restTemplate` is now `restClient`, and the new `exchange(...)` sends a request
+- the protected property `BaseRESTExecutionGlue.clientHttpRequestFactory` was removed
+
+## Important Update Libraries
+- Spring Boot from 4.1.1 to 4.2.0
+- Kotlin from 2.3.21 to 2.4.21
+- Cucumber from 8.0.4 to 8.1.0
+- Jackson from 3.2.3 to 3.3.0
+- json-unit from 6.3.0 to 6.4.1
+
 # Release 3.18.0
 
 ## Bugfixes

@@ -98,7 +98,10 @@ internal class ZapHtmlReportTests {
 
         assertTrue(
             actual = html.contains(
-                "<details>\n<summary class=\"mono\">GET $SITE/api/v1/labelling</summary>"
+                """
+                <details>
+                <summary class="mono">GET $SITE/api/v1/labelling</summary>
+                """.trimIndent()
             )
         )
         assertTrue(actual = html.contains("<dt>Evidence</dt><dd>X-Powered-By</dd>"))
@@ -110,7 +113,12 @@ internal class ZapHtmlReportTests {
         )
         assertTrue(
             actual = html.contains(
-                "<h4>Response</h4>\n<pre>HTTP/1.1 200\n\n{&quot;id&quot;:&quot;42&quot;}</pre>"
+                """
+                <h4>Response</h4>
+                <pre>HTTP/1.1 200
+
+                {&quot;id&quot;:&quot;42&quot;}</pre>
+                """.trimIndent()
             )
         )
     }
@@ -164,14 +172,14 @@ internal class ZapHtmlReportTests {
 
         assertTrue(
             actual = html.contains(
-                "<a href=\"https://developer.mozilla.org/CSP\" rel=\"noopener noreferrer\">" +
-                    "https://developer.mozilla.org/CSP</a>"
+                """<a href="https://developer.mozilla.org/CSP" rel="noopener noreferrer">""" +
+                    """https://developer.mozilla.org/CSP</a>"""
             )
         )
         assertTrue(actual = html.contains("<li>javascript:alert(1)</li>"))
         assertTrue(
             actual = html.contains(
-                "<a href=\"https://owasp.org/Top10/A05/\" rel=\"noopener noreferrer\">OWASP_2021_A05</a>"
+                """<a href="https://owasp.org/Top10/A05/" rel="noopener noreferrer">OWASP_2021_A05</a>"""
             )
         )
         assertTrue(actual = html.contains("<li>local</li>"))
@@ -184,7 +192,7 @@ internal class ZapHtmlReportTests {
 
         assertTrue(
             actual = withCwe.contains(
-                "<a href=\"https://cwe.mitre.org/data/definitions/693.html\" rel=\"noopener noreferrer\">CWE-693</a>"
+                """<a href="https://cwe.mitre.org/data/definitions/693.html" rel="noopener noreferrer">CWE-693</a>"""
             )
         )
         assertFalse(actual = withoutCwe.contains("CWE-"))
@@ -234,8 +242,10 @@ internal class ZapHtmlReportTests {
 
     private fun tile(risk: String, alerts: Int, instances: String): String {
         val label = risk.replaceFirstChar(Char::uppercase)
-        return "<div class=\"tile tile-$risk\">\n<span class=\"count\">$alerts</span>" +
-            "<span class=\"label\">$label</span><span class=\"muted\">$instances</span>"
+        return """
+            <div class="tile tile-$risk">
+            <span class="count">$alerts</span><span class="label">$label</span><span class="muted">$instances</span>
+        """.trimIndent()
     }
 
     @Suppress("LongParameterList") // a test builder: every field can be varied by name

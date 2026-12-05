@@ -132,7 +132,6 @@ Spring context class — one per test module:
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = ["spring.main.allow-bean-definition-overriding=true"]
 )
-@AutoConfigureTestRestTemplate
 class CreateContextHooks {
     @Before
     fun springDummyForConfiguration() = Unit
@@ -208,7 +207,7 @@ Files are read from the classpath (`src/test/resources`); the base path is a pla
 end with `/`. URLs starting with `http://`/`https://` are called as-is; otherwise the target is
 resolved in this order: the service selected by `Given that the service "<name>" is used`, then the
 service whose longest `path-prefixes` entry matches the path, then `cucumberTest.server.*`, then the
-path stays relative and the `TestRestTemplate` resolves it against the application under test. The
+path stays relative and the library's REST client resolves it against the application under test. The
 URL is `protocol://host[:port]` + service base path + URL base path + path.
 
 Every web server the Spring context starts is discovered under the name Spring uses for it, so

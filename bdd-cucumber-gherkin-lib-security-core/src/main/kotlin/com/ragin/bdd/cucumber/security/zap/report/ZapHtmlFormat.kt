@@ -25,7 +25,7 @@ internal object ZapHtmlFormat {
         if (!target.startsWith("https://") && !target.startsWith("http://")) {
             return escape(value = text)
         }
-        return "<a href=\"${escape(value = target)}\" rel=\"noopener noreferrer\">${escape(value = text)}</a>"
+        return """<a href="${escape(value = target)}" rel="noopener noreferrer">${escape(value = text)}</a>"""
     }
 
     /** ZAP reports `-1` or `0` when a rule has no CWE. */

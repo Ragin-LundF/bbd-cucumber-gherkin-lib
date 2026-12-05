@@ -14,7 +14,7 @@ internal object ZapHtmlAlertSection {
     const val MAX_MESSAGE_LENGTH = 20_000
 
     fun StringBuilder.appendAlert(anchor: String, alert: ZapReportAlert) {
-        appendLine("<section class=\"alert\" id=\"$anchor\">")
+        appendLine("""<section class="alert" id="$anchor">""")
         appendLine("<h2>${riskBadge(risk = alert.risk)} ${escape(value = alert.name)}</h2>")
         appendLine("<dl class=\"facts\">")
         appendFact(term = "Rule", value = escape(value = alert.ruleId))
