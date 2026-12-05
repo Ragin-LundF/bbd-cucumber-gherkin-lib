@@ -99,7 +99,7 @@ are merged field by field with `cucumbertest.services.<name>`, configuration win
 2. `ScenarioStateContext.serviceName` — fails fast when the name is unknown
 3. the service with the longest matching `pathPrefixes` entry
 4. `cucumbertest.server.*`
-5. nothing — the path stays relative and the `TestRestTemplate` resolves it
+5. nothing — the path stays relative and `BddRestClient` resolves it
 
 Steps 4 and 5 are the pre-existing behaviour and must stay reachable. In particular the `server`
 service gets **no** default path prefix, because a prefix there would divert every call away from
@@ -281,7 +281,7 @@ All glue classes must extend `BaseCucumberCore` directly or through an abstract 
 This is enforced by `GlueKonsistTests`.
 
 REST glue classes that execute HTTP requests must extend the shared abstract REST base class
-in the `rest` module rather than holding `TestRestTemplate` directly. HTTP execution logic
+in the `rest` module rather than holding the HTTP client (`BddRestClient`) directly. HTTP execution logic
 belongs in that abstract base, not in concrete glue classes.
 
 ### Responsibilities per prefix

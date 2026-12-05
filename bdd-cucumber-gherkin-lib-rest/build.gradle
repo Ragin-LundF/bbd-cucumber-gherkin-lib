@@ -8,6 +8,7 @@ dependencies {
 
     // --- Spring
     implementation(libs.spring.boot.test)
+    implementation(libs.spring.boot.autoconfigure)
     implementation(libs.bundles.spring.boot.restTestTemplate)
 
     // --- JSON

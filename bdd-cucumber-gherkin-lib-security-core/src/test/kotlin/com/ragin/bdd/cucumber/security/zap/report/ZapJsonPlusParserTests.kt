@@ -88,10 +88,10 @@ internal class ZapJsonPlusParserTests {
                 attack = "",
                 evidence = "<script>alert(1)</script>",
                 otherInfo = "",
-                requestHeader = "GET http://host.testcontainers.internal:50000/api/v1/labelling HTTP/1.1\r\n" +
-                    "Host: host.testcontainers.internal:50000\r\n\r\n",
+                requestHeader = "GET http://host.testcontainers.internal:50000/api/v1/labelling HTTP/1.1$CRLF" +
+                    "Host: host.testcontainers.internal:50000$CRLF$CRLF",
                 requestBody = "",
-                responseHeader = "HTTP/1.1 200\r\nContent-Type: application/json\r\n\r\n",
+                responseHeader = "HTTP/1.1 200${CRLF}Content-Type: application/json$CRLF$CRLF",
                 responseBody = """{"id":"42"}"""
             ),
             actual = report.alerts.first().instances.first()
@@ -130,5 +130,9 @@ internal class ZapJsonPlusParserTests {
             expected = listOf(ZapReportAlert.FALSE_POSITIVE to true, "Low" to false),
             actual = alerts.map { it.confidence to it.falsePositive }
         )
+    }
+
+    private companion object {
+        private const val CRLF = "\r\n"
     }
 }

@@ -1,15 +1,13 @@
 package com.ragin.bdd.cucumber.security.hooks
 
-import com.ragin.bdd.cucumber.config.BddProperties
 import com.ragin.bdd.cucumber.core.ScenarioStateContext
-import com.ragin.bdd.cucumber.rest.httpclient.ClientHttpRequestFactory
+import com.ragin.bdd.cucumber.rest.httpclient.BddRestClient
 import com.ragin.bdd.cucumber.security.SecurityScanSession
 import com.ragin.bdd.cucumber.security.SecurityScanner
 import com.ragin.bdd.cucumber.security.config.SecurityScanProperties
 import io.cucumber.java.Before
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.opentest4j.TestAbortedException
-import org.springframework.boot.resttestclient.TestRestTemplate
 import org.springframework.core.env.Environment
 
 /**
@@ -24,8 +22,7 @@ open class SecurityScanHooks(
     private val properties: SecurityScanProperties,
     private val scanner: SecurityScanner,
     private val session: SecurityScanSession,
-    private val bddProperties: BddProperties,
-    private val restTemplate: TestRestTemplate,
+    private val restClient: BddRestClient,
     private val environment: Environment
 ) {
     /**
@@ -73,16 +70,15 @@ open class SecurityScanHooks(
 
     /**
      * The library reads [ScenarioStateContext.dynamicProxyHost]/`Port` whenever it builds its
-     * request factory, so setting them is what actually enables the proxy. The factory of the
-     * shared TestRestTemplate is rebuilt on top of that, because a glue bean constructed before
+     * request factory, so setting them is what actually enables the proxy. The shared REST client
+     * is rebuilt on top of that, because a glue bean constructed before
      * this hook would otherwise keep a factory that was built without a proxy.
      */
     private fun configureProxy() {
         val proxy = scanner.proxy
         ScenarioStateContext.dynamicProxyHost = proxy.host
         ScenarioStateContext.dynamicProxyPort = proxy.port
-        restTemplate.restTemplate.requestFactory =
-            ClientHttpRequestFactory(bddProperties = bddProperties).createRequestFactory()
+        restClient.rebuild()
 
         log.info { "routing cucumber traffic through the security scanner at ${proxy.host}:${proxy.port}" }
     }

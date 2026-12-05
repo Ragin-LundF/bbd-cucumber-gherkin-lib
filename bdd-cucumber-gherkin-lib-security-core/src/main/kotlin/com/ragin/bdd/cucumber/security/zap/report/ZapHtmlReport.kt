@@ -57,7 +57,7 @@ object ZapHtmlReport {
             appendLine("<html lang=\"en\">")
             appendLine("<head>")
             appendLine("<meta charset=\"utf-8\">")
-            appendLine("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
+            appendLine("""<meta name="viewport" content="width=device-width, initial-scale=1">""")
             appendLine("<title>${escape(value = title)}</title>")
             appendLine("<style>")
             append(STYLESHEET)
@@ -91,7 +91,7 @@ object ZapHtmlReport {
     }
 
     private fun StringBuilder.appendSummary(alerts: List<ZapReportAlert>) {
-        appendLine("<section class=\"summary\" aria-label=\"Alerts per risk\">")
+        appendLine("""<section class="summary" aria-label="Alerts per risk">""")
         RISKS_DESCENDING.forEach { risk ->
             val ofRisk = alerts.filter { it.risk == risk }
             appendLine("<div class=\"tile tile-${cssClass(risk = risk)}\">")

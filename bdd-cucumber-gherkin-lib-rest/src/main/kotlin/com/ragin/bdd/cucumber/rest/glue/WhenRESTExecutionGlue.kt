@@ -5,7 +5,7 @@ import com.ragin.bdd.cucumber.constants.BddReportConstants.Markers
 import com.ragin.bdd.cucumber.core.ScenarioStateContext
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.editableBody
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.uriPath
-import com.ragin.bdd.cucumber.rest.httpclient.ClientHttpRequestFactory
+import com.ragin.bdd.cucumber.rest.httpclient.BddRestClient
 import com.ragin.bdd.cucumber.rest.utils.RequestLoggerUtils
 import com.ragin.bdd.cucumber.utils.BddJsonUtils
 import io.cucumber.datatable.DataTable
@@ -14,7 +14,6 @@ import io.cucumber.java.en.Given
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.springframework.boot.resttestclient.TestRestTemplate
 import org.springframework.http.HttpMethod
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -25,11 +24,11 @@ import kotlin.test.assertNotEquals
  * This class contains common `When` execution of REST related steps.
  */
 @Suppress("TooManyFunctions")
-class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddProperties, restTemplate: TestRestTemplate) :
+class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddProperties, restClient: BddRestClient) :
     BaseRESTExecutionGlue(
         jsonUtils = jsonUtils,
         bddProperties = bddProperties,
-        restTemplate = restTemplate
+        restClient = restClient
     ) {
     private val pollLogger = RequestLoggerUtils(options = bddProperties.logging)
 
@@ -40,9 +39,7 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
 
         ScenarioStateContext.dynamicProxyHost = finalHost
         ScenarioStateContext.dynamicProxyPort = finalPort
-        restTemplate.restTemplate.requestFactory = ClientHttpRequestFactory(
-            bddProperties = bddProperties
-        ).createRequestFactory()
+        restClient.rebuild()
     }
 
     /**
