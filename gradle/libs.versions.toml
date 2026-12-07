@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 detekt = "2.0.0-alpha.7"
 springBoot = "4.2.0"
 cucumber = "8.1.0"
