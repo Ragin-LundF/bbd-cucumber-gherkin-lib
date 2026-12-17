@@ -177,6 +177,7 @@ public final class com/ragin/bdd/cucumber/rest/glue/WhenRESTManipulationGlue$Com
 public class com/ragin/bdd/cucumber/rest/httpclient/BddRestClient {
 	public fun <init> (Lcom/ragin/bdd/cucumber/config/BddProperties;Lorg/springframework/context/ApplicationContext;)V
 	public synthetic fun <init> (Lcom/ragin/bdd/cucumber/config/BddProperties;Lorg/springframework/context/ApplicationContext;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	protected fun customize (Ljava/lang/String;Lorg/springframework/web/client/RestClient$Builder;)V
 	protected fun customize (Lorg/springframework/web/client/RestClient$Builder;)V
 	public final fun getClient ()Lorg/springframework/web/client/RestClient;
 	public final fun rebuild ()V

@@ -62,9 +62,11 @@ It is independent of `cucumbertest.ssl.disable-check`, which trusts every certif
 (unchanged). Set both to switch off all certificate checks.
 
 ### Configure the HTTP client of the library
-`BddRestClient` has a new hook `protected open fun customize(builder: RestClient.Builder)`, called before every build
-of the client. Subclass `BddRestClient`, override `customize` (for example to set up mutual TLS with a Spring SSL
-bundle) and register the subclass as a bean; it replaces the default one. See the KDoc of `customize` for an example.
+`BddRestClient` has two new hooks, called right before a client is built: `protected open fun customize(builder:
+RestClient.Builder)` for the built-in client `default`, and `protected open fun customize(name: String, builder:
+RestClient.Builder)` for every client, including `default`. Subclass `BddRestClient`, override a hook (for example to
+set up mutual TLS with a Spring SSL bundle) and register the subclass as a bean; it replaces the default one. See the
+KDoc of `customize` for an example.
 
 ### Poll from your own glue
 Own glue on top of `BaseRESTExecutionGlue` can poll through the protected function

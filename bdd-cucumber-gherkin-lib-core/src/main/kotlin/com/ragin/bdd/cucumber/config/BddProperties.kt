@@ -116,8 +116,8 @@ data class BddProperties @ConstructorBinding constructor(
     )
 
     /**
-     * An additional named REST client. `sslBundle` names a Spring Boot SSL bundle (`spring.ssl.bundle.*`)
-     * for this client.
+     * An additional named REST client, built on first use. `sslBundle` names a Spring Boot SSL bundle
+     * (`spring.ssl.bundle.*`) for this client; it must exist when the client is first used.
      *
      * `disableCheck`: `true` trusts every certificate; ignored with `sslBundle`, whose trust material decides.
      * `disableHostnameCheck`: `true` accepts a certificate issued for another host name, with or without

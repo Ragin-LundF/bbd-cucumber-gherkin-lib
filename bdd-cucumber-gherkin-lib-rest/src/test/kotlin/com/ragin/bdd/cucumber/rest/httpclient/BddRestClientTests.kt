@@ -55,7 +55,7 @@ internal class BddRestClientTests {
     }
 
     @Test
-    internal fun `customize of a subclass configures every client it builds`() {
+    internal fun `customize of a subclass configures the default client also after a proxy change`() {
         val receivedHeaders = mutableListOf<String?>()
         val server = HttpServer.create(InetSocketAddress("localhost", 0), 0)
         server.createContext("/") { exchange ->

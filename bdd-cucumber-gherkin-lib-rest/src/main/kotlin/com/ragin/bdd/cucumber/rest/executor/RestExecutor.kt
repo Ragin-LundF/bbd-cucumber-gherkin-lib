@@ -218,7 +218,7 @@ class RestExecutor(
     }
 
     /**
-     * Builds a new client only if the proxy changed since the last build.
+     * Drops the built clients if the proxy changed; the next request builds them again.
      */
     fun configureClient() {
         restClient.rebuild()

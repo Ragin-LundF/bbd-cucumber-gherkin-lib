@@ -46,14 +46,19 @@ internal class LocalHttpsServer(keyStoreName: String) : AutoCloseable {
 
         /** Client context that trusts only the certificate of the given keystore. */
         fun clientContextTrusting(keyStoreName: String): SSLContext {
-            val trustStore = KeyStore.getInstance("PKCS12").apply {
-                load(null, null)
-                setCertificateEntry("server", loadKeyStore(name = keyStoreName).getCertificate("server"))
-            }
+            val trustStore = trustStoreWith(keyStoreName = keyStoreName)
             val trustManagers = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
                 .apply { init(trustStore) }
                 .trustManagers
             return SSLContext.getInstance("TLS").apply { init(null, trustManagers, null) }
+        }
+
+        /** Trust store that holds only the certificate of the given keystore. */
+        fun trustStoreWith(keyStoreName: String): KeyStore {
+            return KeyStore.getInstance("PKCS12").apply {
+                load(null, null)
+                setCertificateEntry("server", loadKeyStore(name = keyStoreName).getCertificate("server"))
+            }
         }
 
         private fun serverContext(keyStore: KeyStore): SSLContext {
