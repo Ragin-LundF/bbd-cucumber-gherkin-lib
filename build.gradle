@@ -93,6 +93,15 @@ subprojects {
         apply from: "${rootDir}/config/gradle/tests.gradle"
 
         rootProject.dependencies.add("kover", it)
+
+        // public API of the published modules is contract for consumers: checkKotlinAbi runs with "check",
+        // updateKotlinAbi rewrites api/<module>.api (experimental Kotlin Gradle plugin feature)
+        // the aggregate bdd-cucumber-gherkin-lib has no main sources, only api dependencies
+        if (it.name != 'bdd-cucumber-gherkin-lib') {
+            kotlin {
+                abiValidation()
+            }
+        }
     } else {
         apply plugin: "java-platform"
     }

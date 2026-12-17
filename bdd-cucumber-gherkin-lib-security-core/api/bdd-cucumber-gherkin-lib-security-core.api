@@ -1,0 +1,529 @@
+public final class com/ragin/bdd/cucumber/security/SecurityAlertGate {
+	public fun <init> (Lcom/ragin/bdd/cucumber/security/config/AlertProperties;)V
+	public final fun relevant (Ljava/util/List;)Ljava/util/List;
+	public final fun verify (Ljava/util/List;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;)V
+}
+
+public final class com/ragin/bdd/cucumber/security/SecurityScan {
+	public fun <init> (Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;Lcom/ragin/bdd/cucumber/security/SecurityScanner;)V
+	public final fun awaitAnalysis ()V
+	public final fun exportRecording (Ljava/nio/file/Path;)V
+	public final fun getTargets ()Ljava/util/List;
+	public final fun importApiDefinition (Ljava/lang/String;)V
+	public final fun importApiDefinitions ()V
+	public final fun importRecording ()V
+	public final fun relevantAlerts ()Ljava/util/List;
+	public final fun rememberTargets (Ljava/util/Collection;)V
+	public final fun runScan (Ljava/time/Duration;)V
+	public final fun scanAndVerify (Ljava/time/Duration;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;)V
+	public final fun storeReport (Ljava/lang/String;Ljava/nio/file/Path;)V
+	public final fun storeReports (Ljava/nio/file/Path;)V
+	public static synthetic fun storeReports$default (Lcom/ragin/bdd/cucumber/security/SecurityScan;Ljava/nio/file/Path;ILjava/lang/Object;)V
+	public final fun verifyAlerts (Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;)V
+}
+
+public final class com/ragin/bdd/cucumber/security/SecurityScanSession : java/lang/AutoCloseable {
+	public fun <init> (Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;Lcom/ragin/bdd/cucumber/security/SecurityScanner;)V
+	public fun close ()V
+	public final fun getProxy ()Lcom/ragin/bdd/cucumber/security/models/ProxyEndpoint;
+	public final fun getScan ()Lcom/ragin/bdd/cucumber/security/SecurityScan;
+	public final fun scanAndVerify (Ljava/time/Duration;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;)V
+	public final fun start (Ljava/util/Set;)Lcom/ragin/bdd/cucumber/security/models/ProxyEndpoint;
+}
+
+public abstract interface class com/ragin/bdd/cucumber/security/SecurityScanner {
+	public abstract fun alertsFor (Ljava/lang/String;)Ljava/util/List;
+	public abstract fun awaitAnalysis (Ljava/time/Duration;Ljava/time/Duration;)V
+	public abstract fun exportRecording (Ljava/nio/file/Path;)V
+	public abstract fun getProxy ()Lcom/ragin/bdd/cucumber/security/models/ProxyEndpoint;
+	public abstract fun importApiDefinition (Ljava/lang/String;)V
+	public abstract fun importRecording ()V
+	public abstract fun isRunning ()Z
+	public abstract fun scan (Ljava/lang/String;Ljava/time/Duration;Ljava/time/Duration;)V
+	public abstract fun start (Ljava/util/Set;)V
+	public abstract fun stop ()V
+	public abstract fun storeReport (Ljava/lang/String;Ljava/nio/file/Path;)V
+}
+
+public final class com/ragin/bdd/cucumber/security/config/AlertFilterProperties {
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;Ljava/lang/String;Z)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;Ljava/lang/String;ZLjava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;Ljava/lang/String;ZLjava/lang/String;Z)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;Z)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;ZLjava/lang/String;Z)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;ZLjava/lang/String;ZLjava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;ZLjava/lang/String;ZLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Z
+	public final fun component12 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Z
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Z
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;ZLjava/lang/String;ZLjava/util/List;)Lcom/ragin/bdd/cucumber/security/config/AlertFilterProperties;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/config/AlertFilterProperties;Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;ZLjava/lang/String;ZLjava/util/List;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/config/AlertFilterProperties;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttack ()Ljava/lang/String;
+	public final fun getAttackRegex ()Z
+	public final fun getEvidence ()Ljava/lang/String;
+	public final fun getEvidenceRegex ()Z
+	public final fun getMethods ()Ljava/util/List;
+	public final fun getNewRisk ()Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;
+	public final fun getParameter ()Ljava/lang/String;
+	public final fun getParameterRegex ()Z
+	public final fun getRuleId ()Ljava/lang/String;
+	public final fun getRuleName ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getUrlRegex ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/config/AlertFilterRisk : java/lang/Enum {
+	public static final field FALSE_POSITIVE Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;
+	public static final field HIGH Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;
+	public static final field INFO Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;
+	public static final field LOW Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;
+	public static final field MEDIUM Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;
+	public static fun values ()[Lcom/ragin/bdd/cucumber/security/config/AlertFilterRisk;
+}
+
+public final class com/ragin/bdd/cucumber/security/config/AlertProperties {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Set;)V
+	public fun <init> (Ljava/util/Set;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;)V
+	public fun <init> (Ljava/util/Set;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/Set;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/Set;
+	public final fun component2 ()Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/util/Set;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Ljava/util/List;)Lcom/ragin/bdd/cucumber/security/config/AlertProperties;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/config/AlertProperties;Ljava/util/Set;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Ljava/util/List;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/config/AlertProperties;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlertFilter ()Ljava/util/List;
+	public final fun getIgnoredRuleIds ()Ljava/util/Set;
+	public final fun getMinConfidence ()Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/config/ApiProperties {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/ragin/bdd/cucumber/security/config/ApiProperties;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/config/ApiProperties;Ljava/util/List;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/config/ApiProperties;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefinitionUrls ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/config/RecordingProperties {
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public fun <init> (ZLjava/lang/String;)V
+	public fun <init> (ZLjava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (ZLjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (ZLjava/lang/String;Ljava/lang/String;)Lcom/ragin/bdd/cucumber/security/config/RecordingProperties;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/config/RecordingProperties;ZLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/config/RecordingProperties;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExport ()Z
+	public final fun getExportPath ()Ljava/lang/String;
+	public final fun getReplayEnabled ()Z
+	public final fun getReplayFrom ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/config/ReportProperties {
+	public static final field Companion Lcom/ragin/bdd/cucumber/security/config/ReportProperties$Companion;
+	public static final field OWN_HTML_TEMPLATE Ljava/lang/String;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Z)Lcom/ragin/bdd/cucumber/security/config/ReportProperties;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/config/ReportProperties;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/config/ReportProperties;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIncludeSuppressedAlerts ()Z
+	public final fun getOutputDir ()Ljava/lang/String;
+	public final fun getTemplates ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/config/ReportProperties$Companion {
+}
+
+public final class com/ragin/bdd/cucumber/security/config/ReportTemplateProperties {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/ragin/bdd/cucumber/security/config/ReportTemplateProperties;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/config/ReportTemplateProperties;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/config/ReportTemplateProperties;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFileName ()Ljava/lang/String;
+	public final fun getTemplate ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/config/ScanProperties {
+	public fun <init> ()V
+	public fun <init> (Ljava/time/Duration;)V
+	public fun <init> (Ljava/time/Duration;Z)V
+	public fun <init> (Ljava/time/Duration;ZZ)V
+	public synthetic fun <init> (Ljava/time/Duration;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/time/Duration;
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun copy (Ljava/time/Duration;ZZ)Lcom/ragin/bdd/cucumber/security/config/ScanProperties;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/config/ScanProperties;Ljava/time/Duration;ZZILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/config/ScanProperties;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInScopeOnly ()Z
+	public final fun getPollInterval ()Ljava/time/Duration;
+	public final fun getRecurse ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/config/ScannerProperties {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/time/Duration;)V
+	public fun <init> (Ljava/lang/String;Ljava/time/Duration;Ljava/util/List;)V
+	public fun <init> (Ljava/lang/String;Ljava/time/Duration;Ljava/util/List;Z)V
+	public fun <init> (Ljava/lang/String;Ljava/time/Duration;Ljava/util/List;ZZ)V
+	public fun <init> (Ljava/lang/String;Ljava/time/Duration;Ljava/util/List;ZZLjava/lang/Integer;)V
+	public fun <init> (Ljava/lang/String;Ljava/time/Duration;Ljava/util/List;ZZLjava/lang/Integer;Ljava/lang/Integer;)V
+	public fun <init> (Ljava/lang/String;Ljava/time/Duration;Ljava/util/List;ZZLjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/time/Duration;Ljava/util/List;ZZLjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/time/Duration;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Ljava/lang/Integer;
+	public final fun component7 ()Ljava/lang/Integer;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/time/Duration;Ljava/util/List;ZZLjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;)Lcom/ragin/bdd/cucumber/security/config/ScannerProperties;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/config/ScannerProperties;Ljava/lang/String;Ljava/time/Duration;Ljava/util/List;ZZLjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/config/ScannerProperties;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBrowserEnabled ()Z
+	public final fun getContainerLogMaxSize ()Ljava/lang/String;
+	public final fun getDatabaseRecoveryLog ()Z
+	public final fun getImage ()Ljava/lang/String;
+	public final fun getMaxRequestBodySize ()Ljava/lang/Integer;
+	public final fun getMaxResponseBodySize ()Ljava/lang/Integer;
+	public final fun getPlugins ()Ljava/util/List;
+	public final fun getStartupTimeout ()Ljava/time/Duration;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/config/SecurityScanProperties {
+	public static final field Companion Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties$Companion;
+	public static final field PREFIX Ljava/lang/String;
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public fun <init> (ZLcom/ragin/bdd/cucumber/security/config/ScannerProperties;)V
+	public fun <init> (ZLcom/ragin/bdd/cucumber/security/config/ScannerProperties;Lcom/ragin/bdd/cucumber/security/config/TargetProperties;)V
+	public fun <init> (ZLcom/ragin/bdd/cucumber/security/config/ScannerProperties;Lcom/ragin/bdd/cucumber/security/config/TargetProperties;Lcom/ragin/bdd/cucumber/security/config/ApiProperties;)V
+	public fun <init> (ZLcom/ragin/bdd/cucumber/security/config/ScannerProperties;Lcom/ragin/bdd/cucumber/security/config/TargetProperties;Lcom/ragin/bdd/cucumber/security/config/ApiProperties;Lcom/ragin/bdd/cucumber/security/config/ScanProperties;)V
+	public fun <init> (ZLcom/ragin/bdd/cucumber/security/config/ScannerProperties;Lcom/ragin/bdd/cucumber/security/config/TargetProperties;Lcom/ragin/bdd/cucumber/security/config/ApiProperties;Lcom/ragin/bdd/cucumber/security/config/ScanProperties;Lcom/ragin/bdd/cucumber/security/config/AlertProperties;)V
+	public fun <init> (ZLcom/ragin/bdd/cucumber/security/config/ScannerProperties;Lcom/ragin/bdd/cucumber/security/config/TargetProperties;Lcom/ragin/bdd/cucumber/security/config/ApiProperties;Lcom/ragin/bdd/cucumber/security/config/ScanProperties;Lcom/ragin/bdd/cucumber/security/config/AlertProperties;Lcom/ragin/bdd/cucumber/security/config/ReportProperties;)V
+	public fun <init> (ZLcom/ragin/bdd/cucumber/security/config/ScannerProperties;Lcom/ragin/bdd/cucumber/security/config/TargetProperties;Lcom/ragin/bdd/cucumber/security/config/ApiProperties;Lcom/ragin/bdd/cucumber/security/config/ScanProperties;Lcom/ragin/bdd/cucumber/security/config/AlertProperties;Lcom/ragin/bdd/cucumber/security/config/ReportProperties;Lcom/ragin/bdd/cucumber/security/config/RecordingProperties;)V
+	public synthetic fun <init> (ZLcom/ragin/bdd/cucumber/security/config/ScannerProperties;Lcom/ragin/bdd/cucumber/security/config/TargetProperties;Lcom/ragin/bdd/cucumber/security/config/ApiProperties;Lcom/ragin/bdd/cucumber/security/config/ScanProperties;Lcom/ragin/bdd/cucumber/security/config/AlertProperties;Lcom/ragin/bdd/cucumber/security/config/ReportProperties;Lcom/ragin/bdd/cucumber/security/config/RecordingProperties;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Lcom/ragin/bdd/cucumber/security/config/ScannerProperties;
+	public final fun component3 ()Lcom/ragin/bdd/cucumber/security/config/TargetProperties;
+	public final fun component4 ()Lcom/ragin/bdd/cucumber/security/config/ApiProperties;
+	public final fun component5 ()Lcom/ragin/bdd/cucumber/security/config/ScanProperties;
+	public final fun component6 ()Lcom/ragin/bdd/cucumber/security/config/AlertProperties;
+	public final fun component7 ()Lcom/ragin/bdd/cucumber/security/config/ReportProperties;
+	public final fun component8 ()Lcom/ragin/bdd/cucumber/security/config/RecordingProperties;
+	public final fun copy (ZLcom/ragin/bdd/cucumber/security/config/ScannerProperties;Lcom/ragin/bdd/cucumber/security/config/TargetProperties;Lcom/ragin/bdd/cucumber/security/config/ApiProperties;Lcom/ragin/bdd/cucumber/security/config/ScanProperties;Lcom/ragin/bdd/cucumber/security/config/AlertProperties;Lcom/ragin/bdd/cucumber/security/config/ReportProperties;Lcom/ragin/bdd/cucumber/security/config/RecordingProperties;)Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;ZLcom/ragin/bdd/cucumber/security/config/ScannerProperties;Lcom/ragin/bdd/cucumber/security/config/TargetProperties;Lcom/ragin/bdd/cucumber/security/config/ApiProperties;Lcom/ragin/bdd/cucumber/security/config/ScanProperties;Lcom/ragin/bdd/cucumber/security/config/AlertProperties;Lcom/ragin/bdd/cucumber/security/config/ReportProperties;Lcom/ragin/bdd/cucumber/security/config/RecordingProperties;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlerts ()Lcom/ragin/bdd/cucumber/security/config/AlertProperties;
+	public final fun getApi ()Lcom/ragin/bdd/cucumber/security/config/ApiProperties;
+	public final fun getEnabled ()Z
+	public final fun getRecording ()Lcom/ragin/bdd/cucumber/security/config/RecordingProperties;
+	public final fun getReport ()Lcom/ragin/bdd/cucumber/security/config/ReportProperties;
+	public final fun getScan ()Lcom/ragin/bdd/cucumber/security/config/ScanProperties;
+	public final fun getScanner ()Lcom/ragin/bdd/cucumber/security/config/ScannerProperties;
+	public final fun getTarget ()Lcom/ragin/bdd/cucumber/security/config/TargetProperties;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/config/SecurityScanProperties$Companion {
+}
+
+public final class com/ragin/bdd/cucumber/security/config/TargetProperties {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;)Lcom/ragin/bdd/cucumber/security/config/TargetProperties;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/config/TargetProperties;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/config/TargetProperties;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExposedPorts ()Ljava/util/List;
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getPort ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/junit/SecurityScanExtension : org/junit/jupiter/api/extension/AfterAllCallback, org/junit/jupiter/api/extension/BeforeAllCallback {
+	public fun <init> (Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;Lcom/ragin/bdd/cucumber/security/SecurityScanner;Ljava/time/Duration;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;)V
+	public fun <init> (Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;Lcom/ragin/bdd/cucumber/security/SecurityScanner;Ljava/time/Duration;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Ljava/util/function/Supplier;)V
+	public synthetic fun <init> (Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;Lcom/ragin/bdd/cucumber/security/SecurityScanner;Ljava/time/Duration;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Ljava/util/function/Supplier;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun afterAll (Lorg/junit/jupiter/api/extension/ExtensionContext;)V
+	public fun beforeAll (Lorg/junit/jupiter/api/extension/ExtensionContext;)V
+	public final fun getProxy ()Lcom/ragin/bdd/cucumber/security/models/ProxyEndpoint;
+}
+
+public final class com/ragin/bdd/cucumber/security/models/ProxyEndpoint {
+	public fun <init> (Ljava/lang/String;I)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun copy (Ljava/lang/String;I)Lcom/ragin/bdd/cucumber/security/models/ProxyEndpoint;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/models/ProxyEndpoint;Ljava/lang/String;IILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/models/ProxyEndpoint;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getPort ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/models/SecurityAlert {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+	public final fun component4 ()Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/ragin/bdd/cucumber/security/models/SecurityAlert;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/models/SecurityAlert;Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/models/SecurityAlert;
+	public final fun describe ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConfidence ()Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+	public final fun getMethod ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getParameter ()Ljava/lang/String;
+	public final fun getRisk ()Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+	public final fun getRuleId ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/models/SecurityRisk : java/lang/Enum {
+	public static final field Companion Lcom/ragin/bdd/cucumber/security/models/SecurityRisk$Companion;
+	public static final field HIGH Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+	public static final field INFORMATIONAL Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+	public static final field LOW Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+	public static final field MEDIUM Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getLevel ()I
+	public static fun valueOf (Ljava/lang/String;)Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+	public static fun values ()[Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+}
+
+public final class com/ragin/bdd/cucumber/security/models/SecurityRisk$Companion {
+	public final fun fromLabel (Ljava/lang/String;)Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+}
+
+public final class com/ragin/bdd/cucumber/security/utils/KLoggerLogConsumer : org/testcontainers/containers/output/BaseConsumer {
+	public fun <init> (Lio/github/oshai/kotlinlogging/KLogger;)V
+	public synthetic fun accept (Ljava/lang/Object;)V
+	public fun accept (Lorg/testcontainers/containers/output/OutputFrame;)V
+}
+
+public final class com/ragin/bdd/cucumber/security/zap/ZapApiClient {
+	public fun <init> (Lcom/ragin/bdd/cucumber/security/zap/ZapContainer;)V
+	public fun <init> (Lkotlin/jvm/functions/Function0;)V
+	public final fun activeScanStatus (Ljava/lang/String;)I
+	public final fun addGlobalAlertFilter (Lcom/ragin/bdd/cucumber/security/config/AlertFilterProperties;)Ltools/jackson/databind/JsonNode;
+	public final fun alerts (Ljava/lang/String;)Ljava/util/List;
+	public final fun disableScanRules (Ljava/util/Collection;)Ltools/jackson/databind/JsonNode;
+	public final fun exportHar ()[B
+	public final fun generateReport (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/String;
+	public final fun importHar (Ljava/lang/String;)Ltools/jackson/databind/JsonNode;
+	public final fun importOpenApi (Ljava/lang/String;Ljava/lang/String;)Ltools/jackson/databind/JsonNode;
+	public static synthetic fun importOpenApi$default (Lcom/ragin/bdd/cucumber/security/zap/ZapApiClient;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ltools/jackson/databind/JsonNode;
+	public final fun passiveScanRecordsToScan ()I
+	public final fun startActiveScan (Ljava/lang/String;ZZ)Ljava/lang/String;
+	public final fun version ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/zap/ZapContainer {
+	public static final field API_HOST Ljava/lang/String;
+	public static final field Companion Lcom/ragin/bdd/cucumber/security/zap/ZapContainer$Companion;
+	public static final field HOST_HEADER Ljava/lang/String;
+	public static final field REPLAY_PATH Ljava/lang/String;
+	public static final field ZAP_PORT I
+	public fun <init> (Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;)V
+	public final fun copyFileFromContainer (Ljava/lang/String;Ljava/nio/file/Path;)V
+	public final fun getApiBaseUrl ()Ljava/lang/String;
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getPort ()I
+	public final fun isRunning ()Z
+	public final fun start (Ljava/util/Set;)V
+	public final fun stop ()V
+}
+
+public final class com/ragin/bdd/cucumber/security/zap/ZapContainer$Companion {
+}
+
+public final class com/ragin/bdd/cucumber/security/zap/ZapSecurityScanner : com/ragin/bdd/cucumber/security/SecurityScanner {
+	public static final field Companion Lcom/ragin/bdd/cucumber/security/zap/ZapSecurityScanner$Companion;
+	public fun <init> (Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;Lcom/ragin/bdd/cucumber/security/zap/ZapContainer;Lcom/ragin/bdd/cucumber/security/zap/ZapApiClient;)V
+	public fun alertsFor (Ljava/lang/String;)Ljava/util/List;
+	public fun awaitAnalysis (Ljava/time/Duration;Ljava/time/Duration;)V
+	public static final fun create (Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;)Lcom/ragin/bdd/cucumber/security/SecurityScanner;
+	public fun exportRecording (Ljava/nio/file/Path;)V
+	public fun getProxy ()Lcom/ragin/bdd/cucumber/security/models/ProxyEndpoint;
+	public fun importApiDefinition (Ljava/lang/String;)V
+	public fun importRecording ()V
+	public fun isRunning ()Z
+	public fun scan (Ljava/lang/String;Ljava/time/Duration;Ljava/time/Duration;)V
+	public fun start (Ljava/util/Set;)V
+	public fun stop ()V
+	public fun storeReport (Ljava/lang/String;Ljava/nio/file/Path;)V
+}
+
+public final class com/ragin/bdd/cucumber/security/zap/ZapSecurityScanner$Companion {
+	public final fun create (Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;)Lcom/ragin/bdd/cucumber/security/SecurityScanner;
+}
+
+public final class com/ragin/bdd/cucumber/security/zap/report/ZapHtmlReport {
+	public static final field INSTANCE Lcom/ragin/bdd/cucumber/security/zap/report/ZapHtmlReport;
+	public static final fun render (Lcom/ragin/bdd/cucumber/security/zap/report/ZapReport;Ljava/lang/String;)Ljava/lang/String;
+	public static final fun write (Lcom/ragin/bdd/cucumber/security/zap/report/ZapReport;Ljava/lang/String;Ljava/nio/file/Path;)V
+}
+
+public final class com/ragin/bdd/cucumber/security/zap/report/ZapJsonPlusParser {
+	public static final field INSTANCE Lcom/ragin/bdd/cucumber/security/zap/report/ZapJsonPlusParser;
+	public static final fun parse (Ljava/lang/String;)Lcom/ragin/bdd/cucumber/security/zap/report/ZapReport;
+}
+
+public final class com/ragin/bdd/cucumber/security/zap/report/ZapReport {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lcom/ragin/bdd/cucumber/security/zap/report/ZapReport;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/zap/report/ZapReport;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/zap/report/ZapReport;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlerts ()Ljava/util/List;
+	public final fun getGenerated ()Ljava/lang/String;
+	public final fun getSites ()Ljava/util/List;
+	public final fun getZapVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/zap/report/ZapReportAlert {
+	public static final field Companion Lcom/ragin/bdd/cucumber/security/zap/report/ZapReportAlert$Companion;
+	public static final field FALSE_POSITIVE Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/util/Map;
+	public final fun component13 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Ljava/util/List;
+	public final fun component9 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;)Lcom/ragin/bdd/cucumber/security/zap/report/ZapReportAlert;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/zap/report/ZapReportAlert;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/zap/report/ZapReportAlert;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConfidence ()Ljava/lang/String;
+	public final fun getCweId ()Ljava/lang/String;
+	public final fun getDescription ()Ljava/util/List;
+	public final fun getFalsePositive ()Z
+	public final fun getInstances ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOtherInfo ()Ljava/util/List;
+	public final fun getReferences ()Ljava/util/List;
+	public final fun getRisk ()Lcom/ragin/bdd/cucumber/security/models/SecurityRisk;
+	public final fun getRuleId ()Ljava/lang/String;
+	public final fun getSite ()Ljava/lang/String;
+	public final fun getSolution ()Ljava/util/List;
+	public final fun getTags ()Ljava/util/Map;
+	public final fun getWascId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/security/zap/report/ZapReportAlert$Companion {
+}
+
+public final class com/ragin/bdd/cucumber/security/zap/report/ZapReportInstance {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/ragin/bdd/cucumber/security/zap/report/ZapReportInstance;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/security/zap/report/ZapReportInstance;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/security/zap/report/ZapReportInstance;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttack ()Ljava/lang/String;
+	public final fun getEvidence ()Ljava/lang/String;
+	public final fun getMethod ()Ljava/lang/String;
+	public final fun getOtherInfo ()Ljava/lang/String;
+	public final fun getParameter ()Ljava/lang/String;
+	public final fun getRequestBody ()Ljava/lang/String;
+	public final fun getRequestHeader ()Ljava/lang/String;
+	public final fun getResponseBody ()Ljava/lang/String;
+	public final fun getResponseHeader ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

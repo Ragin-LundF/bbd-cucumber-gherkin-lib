@@ -1,0 +1,26 @@
+public class com/ragin/bdd/cucumber/security/glue/ThenSecurityScanGlue : com/ragin/bdd/cucumber/core/BaseCucumberCore {
+	public fun <init> (Lcom/ragin/bdd/cucumber/utils/BddJsonUtils;Lcom/ragin/bdd/cucumber/config/BddProperties;Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;Lcom/ragin/bdd/cucumber/security/SecurityScanner;Lcom/ragin/bdd/cucumber/security/SecurityScanSession;)V
+	public fun exportRecording (Ljava/lang/String;)V
+	public fun importApiDefinition (Ljava/lang/String;)V
+	public fun runScan (I)V
+	public fun runScanAndVerify (ILjava/lang/String;)V
+	public fun stopScanner ()V
+	public fun storeReport (Ljava/lang/String;)V
+	public fun storeReportWithTemplate (Ljava/lang/String;Ljava/lang/String;)V
+	public fun storeReports (Ljava/lang/String;)V
+	public fun verifyAlerts (Ljava/lang/String;)V
+}
+
+public class com/ragin/bdd/cucumber/security/hooks/SecurityScanHooks {
+	public fun <init> (Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;Lcom/ragin/bdd/cucumber/security/SecurityScanner;Lcom/ragin/bdd/cucumber/security/SecurityScanSession;Lcom/ragin/bdd/cucumber/rest/httpclient/BddRestClient;Lorg/springframework/core/env/Environment;)V
+	public final fun skipFunctionalScenariosWhenReplaying ()V
+	public final fun startScannerAndConfigureProxy ()V
+}
+
+public class configuration/com/ragin/bdd/cucumber/security/SecurityScanBeanConfig {
+	public fun <init> ()V
+	public fun securityScanProperties (Lorg/springframework/core/env/Environment;)Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;
+	public fun securityScanSession (Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;Lcom/ragin/bdd/cucumber/security/SecurityScanner;)Lcom/ragin/bdd/cucumber/security/SecurityScanSession;
+	public fun securityScanner (Lcom/ragin/bdd/cucumber/security/config/SecurityScanProperties;)Lcom/ragin/bdd/cucumber/security/SecurityScanner;
+}
+

@@ -1,0 +1,13 @@
+public class com/ragin/bdd/cucumber/security/cve/glue/ThenVulnerabilityScanGlue : com/ragin/bdd/cucumber/core/BaseCucumberCore {
+	public fun <init> (Lcom/ragin/bdd/cucumber/utils/BddJsonUtils;Lcom/ragin/bdd/cucumber/config/BddProperties;Lcom/ragin/bdd/cucumber/security/cve/config/VulnerabilityScanProperties;Lcom/ragin/bdd/cucumber/security/cve/VulnerabilityScan;)V
+	public fun scanArtifacts (Ljava/lang/String;Ljava/lang/String;)V
+	public fun scanDependencies (Ljava/lang/String;)V
+}
+
+public class configuration/com/ragin/bdd/cucumber/security/cve/VulnerabilityScanBeanConfig {
+	public fun <init> ()V
+	public fun vulnerabilityScan (Lcom/ragin/bdd/cucumber/security/cve/config/VulnerabilityScanProperties;Lcom/ragin/bdd/cucumber/security/cve/VulnerabilityScanner;)Lcom/ragin/bdd/cucumber/security/cve/VulnerabilityScan;
+	public fun vulnerabilityScanProperties (Lorg/springframework/core/env/Environment;)Lcom/ragin/bdd/cucumber/security/cve/config/VulnerabilityScanProperties;
+	public fun vulnerabilityScanner (Lcom/ragin/bdd/cucumber/security/cve/config/VulnerabilityScanProperties;)Lcom/ragin/bdd/cucumber/security/cve/VulnerabilityScanner;
+}
+
