@@ -435,7 +435,6 @@ depends on it.
 | `cucumbertest.proxy.port` | Int? | none | Proxy port |
 | `cucumbertest.ssl.disableCheck` | Boolean | false | Disable SSL cert check |
 | `cucumbertest.scenarioContext` | Map<String,String> | empty | Pre-loaded context values |
-| `cucumbertest.liquibase.closeConnection` | Boolean | false | Close Liquibase connection after use |
 
 ---
 

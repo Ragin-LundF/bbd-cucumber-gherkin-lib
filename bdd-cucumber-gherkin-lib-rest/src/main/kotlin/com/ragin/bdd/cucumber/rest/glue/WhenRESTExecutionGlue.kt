@@ -135,7 +135,7 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
     }
 
     /**
-     * Execute a {httpMethod} call without authentication to the defined URL with body from file
+     * Execute a {httpMethod} call without authentication to the defined URL with the previously given body
      * and dynamic URL elements.
      *
      * For better separation use the database initializer and use static values instead
@@ -177,33 +177,15 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
     }
 
     /**
-     * Execute an authorized {httpMethod} call to the defined URL with body from file and dynamic URL elements.
+     * Execute an authorized {httpMethod} call to the defined URL with the previously given body
+     * and dynamic URL elements.
      *
-     * For better separation use the database initializer and use static values
-     * instead of transporting them between scenarios!
-     * <br></br>
-     *
-     *
-     * DataTable looks like:
-     * <pre>
-     * | URI Elements  | URI Values |
-     * | resourceId    | abc-def-gh |
-     * | subResourceId | zyx-wvu-ts |
-     * </pre>
-     *
-     * Structure:
-     *
-     *  * First line is the header.
-     *  * 'URI Elements' is the element name of the dynamic URI path without {}.
-     *  * 'URI Values' will be evaluated first from the scenario context.
-     * If context var was not found use value directly
-     *
-     *
-     * !!!ATTENTION!!! This is an Anti-Pattern if you reuse previously stored elements,
-     * but sometimes it can be necessary if Cucumber should work as Test-Suite.
+     * The DataTable format, the resolution of 'URI Elements' and 'URI Values', and the anti-pattern warning
+     * are described at [whenExecutingCallToUriWithBodyAndDynamicURLElement].
      *
      * @param httpMethod HTTP Method
      * @param dataTable DataTable which contains the mapping of dynamic elements and values
+     * @see whenExecutingCallToUriWithBodyAndDynamicURLElement
      */
     @When(
         "executing an authorized {httpMethod} call with previously given API path," +
@@ -276,31 +258,12 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
     /**
      * Execute an authorized {httpMethod} call to the defined URL and dynamic URL elements.
      *
-     * For better separation use the database initializer and use static values instead of
-     * transporting them between scenarios!
-     * <br></br>
-     *
-     *
-     * DataTable looks like:
-     * <pre>
-     * | URI Elements  | URI Values |
-     * | resourceId    | abc-def-gh |
-     * | subResourceId | zyx-wvu-ts |
-     * </pre>
-     *
-     * Structure:
-     *
-     *  * First line is the header.
-     *  * 'URI Elements' is the element name of the dynamic URI path without {}.
-     *  * 'URI Values' will be evaluated first from the scenario context.
-     * If context var was not found use value directly
-     *
-     *
-     * !!!ATTENTION!!! This is an Anti-Pattern if you reuse previously stored elements,
-     * but sometimes it can be necessary if Cucumber should work as Test-Suite.
+     * The DataTable format, the resolution of 'URI Elements' and 'URI Values', and the anti-pattern warning
+     * are described at [whenExecutingCallToUriWithBodyAndDynamicURLElement].
      *
      * @param httpMethod HTTP Method
      * @param dataTable DataTable which contains the mapping of dynamic elements and values
+     * @see whenExecutingCallToUriWithBodyAndDynamicURLElement
      */
     @When(
         "executing an authorized {httpMethod} call with previously given API path and " +
@@ -317,31 +280,12 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
     /**
      * Execute a {httpMethod} call without authentication to the defined URL with dynamic URL elements.
      *
-     * For better separation use the database initializer and use static values
-     * instead of transporting them between scenarios!
-     * <br></br>
-     *
-     *
-     * DataTable looks like:
-     * <pre>
-     * | URI Elements  | URI Values |
-     * | resourceId    | abc-def-gh |
-     * | subResourceId | zyx-wvu-ts |
-     * </pre>
-     *
-     * Structure:
-     *
-     *  * First line is the header.
-     *  * 'URI Elements' is the element name of the dynamic URI path without {}.
-     *  * 'URI Values' will be evaluated first from the scenario context.
-     * If context var was not found use value directly
-     *
-     *
-     * !!!ATTENTION!!! This is an Anti-Pattern if you reuse previously stored elements,
-     * but sometimes it can be necessary if Cucumber should work as Test-Suite.
+     * The DataTable format, the resolution of 'URI Elements' and 'URI Values', and the anti-pattern warning
+     * are described at [whenExecutingCallToUriWithBodyAndDynamicURLElement].
      *
      * @param httpMethod HTTP Method
      * @param dataTable DataTable which contains the mapping of dynamic elements and values
+     * @see whenExecutingCallToUriWithBodyAndDynamicURLElement
      */
     @When(
         "executing a {httpMethod} call with previously given API path and the " +

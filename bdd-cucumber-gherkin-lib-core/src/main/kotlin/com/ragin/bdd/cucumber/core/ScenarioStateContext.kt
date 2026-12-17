@@ -35,7 +35,7 @@ object ScenarioStateContext {
     var scenarioContextMap: HashMap<String, String> = hashMapOf()
     var scenarioContextFileMap: HashMap<String, ByteArray> = hashMapOf()
     var userTokenMap: HashMap<String, String> = hashMapOf()
-    private var jsonPathOptions: MutableList<Option> = mutableListOf()
+    private val jsonPathOptions: MutableList<Option> = mutableListOf()
     var executionTime = -1L
     var dynamicProxyHost: String? = null
     var dynamicProxyPort: Int? = null
@@ -93,15 +93,6 @@ object ScenarioStateContext {
     fun getJsonPathOptions(): List<Option> {
         // Defensive copy: handing out the backing list lets callers mutate global state.
         return jsonPathOptions.toList()
-    }
-
-    @Deprecated(
-        message = "Replacing the option list wholesale bypasses reset() and has no callers. " +
-            "Use addJsonIgnoringExtraFields/addJsonIgnoringExtraArrayElements/" +
-            "addJsonIgnoringArrayOrder instead. Will be removed in the next major release."
-    )
-    fun setJsonPathOptions(jsonPathOptions: MutableList<Option>) {
-        this.jsonPathOptions = jsonPathOptions
     }
 
     @JvmStatic
