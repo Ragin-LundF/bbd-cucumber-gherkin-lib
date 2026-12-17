@@ -7,6 +7,7 @@ import com.ragin.bdd.cucumber.core.ScenarioStateContext.executionTime
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.scenarioContextMap
 import com.ragin.bdd.cucumber.rest.extensions.asNonNullMap
 import com.ragin.bdd.cucumber.rest.utils.receivedResponse
+import com.ragin.bdd.cucumber.rest.utils.replaceContextPlaceholders
 import com.ragin.bdd.cucumber.utils.BddJsonUtils
 import io.cucumber.datatable.DataTable
 import io.cucumber.java.en.Then
@@ -55,7 +56,7 @@ class ThenRESTValidationGlue(
     fun thenEnsureTheBodyOfTheResponseIsEqualToTheFile(pathToFile: String) {
         val expectedBody = readFileAsString(path = pathToFile)
         assertJSONisEqual(
-            expected = expectedBody,
+            expected = replaceContextPlaceholders(text = expectedBody),
             actual = receivedResponse().body
         )
     }
@@ -82,7 +83,7 @@ class ThenRESTValidationGlue(
     @Then("^I ensure that the body of the response is equal to$")
     fun thenEnsureTheBodyOfTheResponseIsEqualTo(expectedBody: String) {
         assertJSONisEqual(
-            expected = expectedBody,
+            expected = replaceContextPlaceholders(text = expectedBody),
             actual = receivedResponse().body
         )
     }
@@ -231,7 +232,7 @@ class ThenRESTValidationGlue(
             message = "Status code does not match!"
         )
         assertJSONisEqual(
-            expected = expectedBody,
+            expected = replaceContextPlaceholders(text = expectedBody),
             actual = receivedResponse().body
         )
     }

@@ -328,7 +328,7 @@ Consequences you must respect:
 
 | Syntax          | Meaning                                                                 | Where                                       |
 |-----------------|-------------------------------------------------------------------------|---------------------------------------------|
-| `${key}`        | replaced by `scenarioContextMap["key"]` (string substitution)            | inside the **URL/API path**                 |
+| `${key}`        | replaced by `scenarioContextMap["key"]` (plain text substitution, no JSON escaping, unknown keys stay; `${key:-default}` only in paths; in bodies edited by set-property sentences use quoted placeholders only) | inside the **URL/API path**, **request bodies** (inline, file, edited; not form-data/url-encoded) and **expected response bodies** (inline, file, poll) |
 | `{name}`        | replaced via the `URI Elements` / `URI Values` data table                | inside the **URL/API path**                 |
 | bare `key`      | many steps resolve a plain argument against the context first, and fall back to the literal value | header values, body property values, bearer token, expected field values, `URI Values`, form-data values |
 | `<placeholder>` | plain Cucumber `Scenario Outline` substitution                           | anywhere in the scenario                    |

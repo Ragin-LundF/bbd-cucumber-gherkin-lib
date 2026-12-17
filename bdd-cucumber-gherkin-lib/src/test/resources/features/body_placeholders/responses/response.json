@@ -1,0 +1,7 @@
+{
+  "newName": "${GENERATED_ID}",
+  "newIds": [
+    "first",
+    "${GENERATED_ID}"
+  ]
+}

@@ -199,7 +199,7 @@ context, execution timer.
 
 | Syntax | Meaning |
 |---|---|
-| `${key}` | context value, substituted inside the URL/API path |
+| `${key}` | context value, substituted as plain text inside the URL/API path, request bodies and expected response bodies (write the quotes yourself; unknown keys stay) |
 | `{name}` | replaced via the `URI Elements` / `URI Values` data table |
 | bare `key` | most step arguments resolve against the context first, else the literal is used |
 | `<placeholder>` | plain `Scenario Outline` substitution |

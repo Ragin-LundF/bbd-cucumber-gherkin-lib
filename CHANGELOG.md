@@ -25,8 +25,33 @@ Both were due for removal in 4.0.0 and are removed now as a one-time exception t
   already declares a function with this name (for example copied from the old private poll loop) no longer compiles
   (`overrides final`), or its calls with named arguments can become ambiguous; an already compiled subclass fails when
   the class is loaded until it is recompiled. Rename your function or call the one of the base class.
+- `${KEY}` placeholders are now replaced in request and expected response bodies (see "New features"). A body that
+  already contains `${X}` literally, where `X` is a key of the scenario context, is now replaced. Other `${...}` texts,
+  such as `${json-unit.ignore}`, stay unchanged.
 
 ## New features
+
+### `${KEY}` scenario-context placeholders in bodies
+`${KEY}` is now replaced by the value of the scenario context key `KEY` in request bodies (inline, from a file, and
+edited with the set-property sentences) and in expected response bodies (inline, from a file, and in the poll
+sentences), like it already was in paths. It is plain text: write the quotes yourself (`"${KEY}"` for strings,
+`${KEY}` for numbers, but only quoted placeholders in a body you edit with the set-property sentences, which need
+valid JSON); values are not JSON-escaped and not resolved again. Unknown keys stay unchanged. A request body
+is resolved when it is sent, so the stored body keeps its placeholders; the request log shows the resolved body.
+Form-data and url-encoded requests are not affected.
+```gherkin
+When executing an authorized POST call to "/api/v1/customers" with the body from file "requests/customer.json"
+Then I store the string of the field "$.id" in the context "CUSTOMER_ID" for later usage
+Given that the body of the request is
+"""
+{ "customerId": "${CUSTOMER_ID}" }
+"""
+When executing an authorized POST call to "/api/v1/orders" with previously given body
+Then I ensure that the response code is 201 and the body is equal to
+"""
+{ "id": "${json-unit.ignore}", "customerId": "${CUSTOMER_ID}" }
+"""
+```
 
 ### Configure the HTTP client of the library
 `BddRestClient` has a new hook `protected open fun customize(builder: RestClient.Builder)`, called before every build

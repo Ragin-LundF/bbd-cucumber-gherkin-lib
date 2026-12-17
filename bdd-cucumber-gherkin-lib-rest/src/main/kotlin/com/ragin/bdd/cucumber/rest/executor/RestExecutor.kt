@@ -14,6 +14,7 @@ import com.ragin.bdd.cucumber.rest.utils.RequestLoggerUtils
 import com.ragin.bdd.cucumber.rest.utils.ServiceUrlResolver
 import com.ragin.bdd.cucumber.rest.utils.UrlUtils
 import com.ragin.bdd.cucumber.rest.utils.receivedResponse
+import com.ragin.bdd.cucumber.rest.utils.replaceContextPlaceholders
 import com.ragin.bdd.cucumber.utils.BddJsonUtils
 import com.ragin.bdd.cucumber.utils.RESTCommunicationUtils.createHTTPHeader
 import com.ragin.bdd.cucumber.utils.RESTCommunicationUtils.prepareDynamicURLWithDataTable
@@ -75,7 +76,8 @@ class RestExecutor(
         // Prepare headers
         val headers = createHTTPHeader(addAuthorisation = authorized)
 
-        val body: String? = editableBody
+        // Resolved per send: the stored body keeps its placeholders for later calls.
+        val body: String? = editableBody?.let { replaceContextPlaceholders(text = it) }
 
         val requestBody = body.takeIf { httpMethod != HttpMethod.GET && !it.isNullOrEmpty() }
         // Resolved outside of runCatching so that a configuration error surfaces as itself instead
@@ -186,6 +188,7 @@ class RestExecutor(
             message = "Please configure max number of polls!"
         )
 
+        val resolvedExpectedBody = expectedBody?.let { replaceContextPlaceholders(text = it) }
         val maximumPolls = ScenarioStateContext.polling.numberOfPolls
         var attempts = 0
         var mismatch: Throwable? = null
@@ -198,7 +201,7 @@ class RestExecutor(
             requestLogger.logPollAttempt(attempt = attempts, maximumAttempts = maximumPolls)
 
             mismatch = runCatching {
-                assertResponseMatches(expectedStatusCode = expectedStatusCode, expectedBody = expectedBody)
+                assertResponseMatches(expectedStatusCode = expectedStatusCode, expectedBody = resolvedExpectedBody)
             }.exceptionOrNull()
             if (mismatch == null) {
                 break
@@ -209,7 +212,7 @@ class RestExecutor(
 
         // No attempt configured: check the latest response once.
         if (attempts == 0) {
-            assertResponseMatches(expectedStatusCode = expectedStatusCode, expectedBody = expectedBody)
+            assertResponseMatches(expectedStatusCode = expectedStatusCode, expectedBody = resolvedExpectedBody)
         }
         mismatch?.let { throw it }
     }
