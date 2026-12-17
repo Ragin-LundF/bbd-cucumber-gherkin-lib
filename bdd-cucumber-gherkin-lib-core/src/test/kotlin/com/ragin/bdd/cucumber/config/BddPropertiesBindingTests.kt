@@ -102,6 +102,41 @@ internal class BddPropertiesBindingTests {
     }
 
     @Test
+    internal fun `a service binds the client it names`() {
+        val properties = bind(
+            values = mapOf(
+                "cucumbertest.clients.partner.disable-check" to "false",
+                "cucumbertest.services.backend.client" to "partner",
+                "cucumbertest.services.builtin.client" to "default",
+                "cucumbertest.services.plain.port" to "8081"
+            )
+        )
+
+        assertEquals(expected = "partner", actual = properties.services["backend"]?.client)
+        assertEquals(expected = "default", actual = properties.services["builtin"]?.client)
+        assertNull(actual = properties.services["plain"]?.client)
+    }
+
+    @Test
+    internal fun `a service that names an unknown client is rejected at binding`() {
+        val error = assertFailsWith<BindException> {
+            bind(
+                values = mapOf(
+                    "cucumbertest.clients.partner.disable-check" to "false",
+                    "cucumbertest.services.backend.client" to "unknown"
+                )
+            )
+        }
+
+        val cause = assertIs<IllegalArgumentException>(value = error.rootCause())
+        assertEquals(
+            expected = "cucumbertest.services.backend.client names the unknown REST client 'unknown'. " +
+                "Known clients: default, partner",
+            actual = cause.message
+        )
+    }
+
+    @Test
     internal fun `the constructor of releases before 4_1 keeps only the default client`() {
         val properties = BddProperties(
             authorization = null,

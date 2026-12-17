@@ -82,10 +82,12 @@ class RestExecutor(
         val requestBody = body.takeIf { httpMethod != HttpMethod.GET && !it.isNullOrEmpty() }
         // Resolved outside of runCatching so that a configuration error surfaces as itself instead
         // of being turned into a missing response by handleRestError.
-        val targetUrl = hooks.targetUrlFor(path = path)
-        requestLogger.logRequest(httpMethod = httpMethod, url = targetUrl, body = body, headers = headers)
+        perRequest {
+            val targetUrl = hooks.targetUrlFor(path = path)
+            requestLogger.logRequest(httpMethod = httpMethod, url = targetUrl, body = body, headers = headers)
 
-        sendAndStoreResponse(httpMethod = httpMethod, url = targetUrl, headers = headers, body = requestBody)
+            sendAndStoreResponse(httpMethod = httpMethod, url = targetUrl, headers = headers, body = requestBody)
+        }
     }
 
     /**
@@ -123,10 +125,12 @@ class RestExecutor(
 
         // Resolved outside of runCatching so that a configuration error surfaces as itself instead
         // of being turned into a missing response by handleRestError.
-        val targetUrl = hooks.targetUrlFor(path = path)
-        requestLogger.logRequest(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers)
+        perRequest {
+            val targetUrl = hooks.targetUrlFor(path = path)
+            requestLogger.logRequest(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers)
 
-        sendAndStoreResponse(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers, body = formDataMap)
+            sendAndStoreResponse(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers, body = formDataMap)
+        }
     }
 
     /**
@@ -157,15 +161,17 @@ class RestExecutor(
 
         // Resolved outside of runCatching so that a configuration error surfaces as itself instead
         // of being turned into a missing response by handleRestError.
-        val targetUrl = hooks.targetUrlFor(path = path)
-        requestLogger.logRequest(
-            httpMethod = HttpMethod.POST,
-            url = targetUrl,
-            headers = headers,
-            encodedDataMap = map
-        )
+        perRequest {
+            val targetUrl = hooks.targetUrlFor(path = path)
+            requestLogger.logRequest(
+                httpMethod = HttpMethod.POST,
+                url = targetUrl,
+                headers = headers,
+                encodedDataMap = map
+            )
 
-        sendAndStoreResponse(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers, body = map)
+            sendAndStoreResponse(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers, body = map)
+        }
     }
 
     /**
@@ -246,6 +252,10 @@ class RestExecutor(
      * which keeps a relative path relative so that the REST client resolves it against the
      * application under test.
      *
+     * Also selects the client the service names under `cucumbertest.services.<name>.client` for the current
+     * request only. An override of `targetUrlFor` that does not call this function sends with the client of the
+     * client sentence or the default client.
+     *
      * @param path  requested path with all placeholders already replaced
      * @return absolute or relative URL to call
      */
@@ -254,6 +264,8 @@ class RestExecutor(
             relativePath = UrlUtils.appendPathElements(path = "", ScenarioStateContext.urlBasePath, path),
             explicitServiceName = ScenarioStateContext.serviceName
         )
+        // Set here, where the service is resolved anyway, so that the request costs no second resolution.
+        restClient.serviceClientName = service?.let { bddProperties.services[it.name]?.client }
 
         if (service != null) {
             return UrlUtils.fullURLFor(
@@ -328,6 +340,15 @@ class RestExecutor(
             actual = actualStatusCode,
             message = "Expected status code $expectedStatusCode but was $actualStatusCode"
         )
+    }
+
+    /** Limits the client a service names to one request, also when building the URL or sending fails. */
+    private inline fun perRequest(request: () -> Unit) {
+        try {
+            request()
+        } finally {
+            restClient.serviceClientName = null
+        }
     }
 
     private fun sendAndStoreResponse(httpMethod: HttpMethod, url: String, headers: HttpHeaders, body: Any?) {

@@ -28,9 +28,9 @@ Both were due for removal in 4.0.0 and are removed now as a one-time exception t
 - `${KEY}` placeholders are now replaced in request and expected response bodies (see "New features"). A body that
   already contains `${X}` literally, where `X` is a key of the scenario context, is now replaced. Other `${...}` texts,
   such as `${json-unit.ignore}`, stay unchanged.
-- `BddProperties.copy(...)` and `BddProperties.SSL.copy(...)` have a new JVM signature, because both classes got new
-  constructor parameters. Code compiled against an older version that calls `copy(...)` must be recompiled; the source
-  code stays unchanged. The constructors keep their old signatures.
+- `BddProperties.copy(...)`, `BddProperties.SSL.copy(...)` and `BddProperties.Service.copy(...)` have a new JVM
+  signature, because these classes got new constructor parameters. Code compiled against an older version that calls
+  `copy(...)` must be recompiled; the source code stays unchanged. The constructors keep their old signatures.
 
 ## New features
 

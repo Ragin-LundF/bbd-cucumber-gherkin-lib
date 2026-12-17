@@ -155,15 +155,19 @@ public final class com/ragin/bdd/cucumber/config/BddProperties$Service {
 	public fun <init> ()V
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()Ljava/util/List;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lcom/ragin/bdd/cucumber/config/BddProperties$Service;
-	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/config/BddProperties$Service;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/config/BddProperties$Service;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lcom/ragin/bdd/cucumber/config/BddProperties$Service;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/config/BddProperties$Service;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/config/BddProperties$Service;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBasePath ()Ljava/lang/String;
+	public final fun getClient ()Ljava/lang/String;
 	public final fun getHost ()Ljava/lang/String;
 	public final fun getPathPrefixes ()Ljava/util/List;
 	public final fun getPort ()Ljava/lang/String;

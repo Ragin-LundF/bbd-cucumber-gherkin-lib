@@ -41,6 +41,13 @@ data class BddProperties @ConstructorBinding constructor(
             "cucumbertest.clients.$DEFAULT_CLIENT is not allowed: the name \"$DEFAULT_CLIENT\" is reserved for the " +
                 "built-in client. Choose another name for the client."
         }
+        services.forEach { (serviceName, service) ->
+            require(value = service.client == null || service.client == DEFAULT_CLIENT || service.client in clients) {
+                val knownNames = (clients.keys + DEFAULT_CLIENT).sorted().joinToString(separator = ", ")
+                "cucumbertest.services.$serviceName.client names the unknown REST client '${service.client}'. " +
+                    "Known clients: $knownNames"
+            }
+        }
     }
 
     data class Authorization(val bearerToken: AuthorizationBearer) {
@@ -106,14 +113,36 @@ data class BddProperties @ConstructorBinding constructor(
      * `basePath` is prepended to every URL of this service. `pathPrefixes` only decides which
      * service a path is routed to and is never added to the URL. An empty `pathPrefixes` list
      * disables the automatic routing that would otherwise apply to this service.
+     *
+     * `client` names the REST client (`default` or a key of `cucumbertest.clients`) for requests to this
+     * service. The sentence `Given that the REST client {string} is used` takes precedence over it;
+     * `null` uses `cucumbertest.default-client`. An unknown name fails at startup.
      */
     data class Service(
         val protocol: String? = null,
         val host: String? = null,
         val port: String? = null,
         val basePath: String? = null,
-        val pathPrefixes: List<String>? = null
-    )
+        val pathPrefixes: List<String>? = null,
+        val client: String? = null
+    ) {
+        // Keeps the constructor of 4.0 (and its default-argument variant) for already compiled callers.
+        // No @ConstructorBinding here, see SSL.
+        constructor(
+            protocol: String? = null,
+            host: String? = null,
+            port: String? = null,
+            basePath: String? = null,
+            pathPrefixes: List<String>? = null
+        ) : this(
+            protocol = protocol,
+            host = host,
+            port = port,
+            basePath = basePath,
+            pathPrefixes = pathPrefixes,
+            client = null
+        )
+    }
 
     /**
      * An additional named REST client, built on first use. `sslBundle` names a Spring Boot SSL bundle

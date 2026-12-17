@@ -4,8 +4,11 @@ import com.ragin.bdd.cucumber.config.BddProperties
 import com.ragin.bdd.cucumber.core.ScenarioStateContext
 import com.ragin.bdd.cucumber.rest.httpclient.BddRestClient
 import com.ragin.bdd.cucumber.utils.BddJsonUtils
+import com.ragin.bdd.cucumbertests.extension.NamedHeaderRestClient
+import com.ragin.bdd.cucumbertests.extension.OwnTargetUrlHooks
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import org.springframework.core.env.StandardEnvironment
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import java.net.InetSocketAddress
@@ -34,6 +37,8 @@ internal class RestExecutorTests {
                 respond(exchange = exchange, status = HttpStatus.OK, body = ITEM_BODY)
             }
         }
+        server.createContext(PARTNER_PATH, ::echoClient)
+        server.createContext(OTHER_PATH, ::echoClient)
         server.start()
     }
 
@@ -80,6 +85,61 @@ internal class RestExecutorTests {
         assertSame(expected = clientBefore, actual = restClient.client)
     }
 
+    @Test
+    internal fun `a targetUrlFor override after a request to a service that names a client uses the default client`() {
+        val restClient = NamedHeaderRestClient(bddProperties = partnerServiceProperties())
+        lateinit var executor: RestExecutor
+        val hooks = OwnTargetUrlHooks(executor = { executor }, ownPath = OTHER_PATH, ownUrl = urlOf(path = OTHER_PATH))
+        executor = restExecutor(restClient = restClient, bddProperties = partnerServiceProperties(), hooks = hooks)
+
+        ScenarioStateContext.uriPath = PARTNER_PATH
+        executor.execute(httpMethod = HttpMethod.GET, authorized = false)
+        val partnerBody = ScenarioStateContext.latestResponse?.body
+        ScenarioStateContext.uriPath = OTHER_PATH
+        executor.execute(httpMethod = HttpMethod.GET, authorized = false)
+
+        assertEquals(expected = "partner", actual = partnerBody)
+        assertEquals(expected = DEFAULT_CLIENT_HEADER, actual = ScenarioStateContext.latestResponse?.body)
+    }
+
+    @Test
+    internal fun `the client read directly after a request to a service that names a client is the default client`() {
+        val restClient = NamedHeaderRestClient(bddProperties = partnerServiceProperties())
+        ScenarioStateContext.uriPath = PARTNER_PATH
+
+        restExecutor(restClient = restClient, bddProperties = partnerServiceProperties())
+            .execute(httpMethod = HttpMethod.GET, authorized = false)
+
+        assertEquals(expected = "partner", actual = ScenarioStateContext.latestResponse?.body)
+        assertEquals(
+            expected = DEFAULT_CLIENT_HEADER,
+            actual = restClient.client.get().uri(urlOf(path = OTHER_PATH)).retrieve().body(String::class.java)
+        )
+    }
+
+    private fun partnerServiceProperties(): BddProperties {
+        return bddProperties().copy(
+            clients = mapOf("partner" to BddProperties.Client()),
+            services = mapOf(
+                "partner-api" to BddProperties.Service(
+                    host = "localhost",
+                    port = server.address.port.toString(),
+                    pathPrefixes = listOf(PARTNER_PATH),
+                    client = "partner"
+                )
+            )
+        )
+    }
+
+    private fun urlOf(path: String): String {
+        return "http://localhost:${server.address.port}$path"
+    }
+
+    private fun echoClient(exchange: HttpExchange) {
+        val clientHeader = exchange.requestHeaders[NamedHeaderRestClient.CUSTOMIZED_BY_HEADER].orEmpty()
+        respond(exchange = exchange, status = HttpStatus.OK, body = clientHeader.joinToString(separator = ","))
+    }
+
     private fun bddProperties(): BddProperties {
         return BddProperties(
             authorization = null,
@@ -89,8 +149,11 @@ internal class RestExecutorTests {
         )
     }
 
-    private fun restExecutor(restClient: BddRestClient = BddRestClient(bddProperties = bddProperties())): RestExecutor {
-        val bddProperties = bddProperties()
+    private fun restExecutor(
+        restClient: BddRestClient = BddRestClient(bddProperties = bddProperties()),
+        bddProperties: BddProperties = bddProperties(),
+        hooks: RestExecutorHooks? = null
+    ): RestExecutor {
         return RestExecutor(
             restClient = restClient,
             bddProperties = bddProperties,
@@ -99,7 +162,8 @@ internal class RestExecutorTests {
                 bddCucumberDateTimeFormatter = emptyList(),
                 bddProperties = bddProperties
             ),
-            environment = { null }
+            environment = { StandardEnvironment() },
+            hooks = hooks
         )
     }
 
@@ -111,6 +175,9 @@ internal class RestExecutorTests {
     }
 
     private companion object {
+        private const val PARTNER_PATH = "/partner/client"
+        private const val OTHER_PATH = "/client"
+        private const val DEFAULT_CLIENT_HEADER = "default-only,default"
         private const val ITEM_PATH = "/items"
         private const val POLL_PATH = "/poll"
         private const val ITEM_BODY = """{"id":1}"""

@@ -34,7 +34,14 @@ open class BddRestClient(
     private var builtForProxy: Pair<String?, Int?>? = null
 
     /**
-     * The selected client: the one of `ScenarioStateContext.clientName`, else `cucumbertest.default-client`.
+     * The client the target service of the current library request names (`cucumbertest.services.<name>.client`).
+     * Valid only inside one library request; scenarios run one at a time.
+     */
+    internal var serviceClientName: String? = null
+
+    /**
+     * The selected client: the one of `ScenarioStateContext.clientName`, else the one the target service of the
+     * current request names, else `cucumbertest.default-client`.
      *
      * Built on first use and not in the constructor, so that [customize] of a subclass can already
      * use the subclass's own properties.
@@ -98,7 +105,7 @@ open class BddRestClient(
     }
 
     private fun selectedClientName(): String {
-        return ScenarioStateContext.clientName ?: bddProperties.defaultClient
+        return ScenarioStateContext.clientName ?: serviceClientName ?: bddProperties.defaultClient
     }
 
     @Synchronized

@@ -2,6 +2,7 @@ Feature: Select the REST client of a scenario
 
   The test application declares the clients "partner" and "audit". Its own BddRestClient sends the name of a
   named client in a header, which "/api/v1/client" echoes. The client "default" sends no such header.
+  Requests to "/api/v1/partner" go to the service "partner-api", which names the client "partner".
   The scenario "The next scenario starts with the default client again" relies on running right after the one
   before it (file order, no parallel scenarios).
 
@@ -52,4 +53,37 @@ Feature: Select the REST client of a scenario
     Then I ensure that the response code is 200 and the body is equal to
     """
     {"client": "partner"}
+    """
+
+  Scenario: A request to a service that names its client uses that client
+    When executing a GET call to "/api/v1/partner/client"
+    Then I ensure that the response code is 200 and the body is equal to
+    """
+    {"client": "partner"}
+    """
+
+  Scenario: The client sentence wins over the client of the service
+    Given that the REST client "audit" is used
+    When executing a GET call to "/api/v1/partner/client"
+    Then I ensure that the response code is 200 and the body is equal to
+    """
+    {"client": "audit"}
+    """
+    Given that the REST client "default" is used
+    When executing a GET call to "/api/v1/partner/client"
+    Then I ensure that the response code is 200 and the body is equal to
+    """
+    {"client": "partner"}
+    """
+
+  Scenario: The client of a service applies only to requests to that service
+    When executing a GET call to "/api/v1/partner/client"
+    Then I ensure that the response code is 200 and the body is equal to
+    """
+    {"client": "partner"}
+    """
+    When executing a GET call to "/api/v1/client"
+    Then I ensure that the response code is 200 and the body is equal to
+    """
+    {"client": "none"}
     """
