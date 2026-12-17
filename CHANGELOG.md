@@ -1,3 +1,15 @@
+# Release 4.1.0
+
+## Breaking changes
+
+### Removed members deprecated since 3.8.0
+Both were due for removal in 4.0.0 and are removed now as a one-time exception to the deprecation window.
+- `ScenarioStateContext.setJsonPathOptions(list)` (deprecated since 3.8.0). Use `addJsonIgnoringExtraFields()`,
+  `addJsonIgnoringExtraArrayElements()` or `addJsonIgnoringArrayOrder()` instead.
+- `DatabaseExecutorService.closeConnection` and its property `cucumberTest.liquibase.closeConnection` (deprecated since
+  3.8.0). The flag had no effect: the Liquibase connection is always closed once the script has finished. Remove the
+  property from your configuration.
+
 # Release 4.0.0
 
 ## Breaking changes
