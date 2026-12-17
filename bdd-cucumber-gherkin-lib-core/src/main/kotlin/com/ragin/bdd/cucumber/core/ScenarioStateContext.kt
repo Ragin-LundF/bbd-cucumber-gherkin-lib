@@ -27,6 +27,9 @@ object ScenarioStateContext {
      * `null` means that the service is derived from the requested path, which is the default.
      */
     var serviceName: String? = null
+
+    /** Client selected for this scenario; `null` uses `BddProperties.defaultClient`. */
+    var clientName: String? = null
     var bearerToken: String? = null
     var editableBody: String? = ""
     var uriPath: String = ""
@@ -71,6 +74,7 @@ object ScenarioStateContext {
         fileBasePath = ""
         urlBasePath = ""
         serviceName = null
+        clientName = null
         editableBody = ""
         headerValues.clear()
         jsonPathOptions.clear()

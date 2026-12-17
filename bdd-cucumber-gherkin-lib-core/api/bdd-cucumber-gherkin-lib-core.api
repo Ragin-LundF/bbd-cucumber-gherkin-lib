@@ -1,6 +1,10 @@
 public final class com/ragin/bdd/cucumber/config/BddProperties {
+	public static final field Companion Lcom/ragin/bdd/cucumber/config/BddProperties$Companion;
+	public static final field DEFAULT_CLIENT Ljava/lang/String;
 	public fun <init> (Lcom/ragin/bdd/cucumber/config/BddProperties$Authorization;Lcom/ragin/bdd/cucumber/config/BddProperties$Proxy;Lcom/ragin/bdd/cucumber/config/BddProperties$Server;Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;Ljava/util/Map;Ljava/util/Map;Lcom/ragin/bdd/cucumber/config/BddProperties$Logging;)V
 	public synthetic fun <init> (Lcom/ragin/bdd/cucumber/config/BddProperties$Authorization;Lcom/ragin/bdd/cucumber/config/BddProperties$Proxy;Lcom/ragin/bdd/cucumber/config/BddProperties$Server;Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;Ljava/util/Map;Ljava/util/Map;Lcom/ragin/bdd/cucumber/config/BddProperties$Logging;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/ragin/bdd/cucumber/config/BddProperties$Authorization;Lcom/ragin/bdd/cucumber/config/BddProperties$Proxy;Lcom/ragin/bdd/cucumber/config/BddProperties$Server;Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;Ljava/util/Map;Ljava/util/Map;Lcom/ragin/bdd/cucumber/config/BddProperties$Logging;Ljava/util/Map;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/ragin/bdd/cucumber/config/BddProperties$Authorization;Lcom/ragin/bdd/cucumber/config/BddProperties$Proxy;Lcom/ragin/bdd/cucumber/config/BddProperties$Server;Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;Ljava/util/Map;Ljava/util/Map;Lcom/ragin/bdd/cucumber/config/BddProperties$Logging;Ljava/util/Map;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lcom/ragin/bdd/cucumber/config/BddProperties$Authorization;
 	public final fun component2 ()Lcom/ragin/bdd/cucumber/config/BddProperties$Proxy;
 	public final fun component3 ()Lcom/ragin/bdd/cucumber/config/BddProperties$Server;
@@ -8,10 +12,14 @@ public final class com/ragin/bdd/cucumber/config/BddProperties {
 	public final fun component5 ()Ljava/util/Map;
 	public final fun component6 ()Ljava/util/Map;
 	public final fun component7 ()Lcom/ragin/bdd/cucumber/config/BddProperties$Logging;
-	public final fun copy (Lcom/ragin/bdd/cucumber/config/BddProperties$Authorization;Lcom/ragin/bdd/cucumber/config/BddProperties$Proxy;Lcom/ragin/bdd/cucumber/config/BddProperties$Server;Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;Ljava/util/Map;Ljava/util/Map;Lcom/ragin/bdd/cucumber/config/BddProperties$Logging;)Lcom/ragin/bdd/cucumber/config/BddProperties;
-	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/config/BddProperties;Lcom/ragin/bdd/cucumber/config/BddProperties$Authorization;Lcom/ragin/bdd/cucumber/config/BddProperties$Proxy;Lcom/ragin/bdd/cucumber/config/BddProperties$Server;Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;Ljava/util/Map;Ljava/util/Map;Lcom/ragin/bdd/cucumber/config/BddProperties$Logging;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/config/BddProperties;
+	public final fun component8 ()Ljava/util/Map;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Lcom/ragin/bdd/cucumber/config/BddProperties$Authorization;Lcom/ragin/bdd/cucumber/config/BddProperties$Proxy;Lcom/ragin/bdd/cucumber/config/BddProperties$Server;Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;Ljava/util/Map;Ljava/util/Map;Lcom/ragin/bdd/cucumber/config/BddProperties$Logging;Ljava/util/Map;Ljava/lang/String;)Lcom/ragin/bdd/cucumber/config/BddProperties;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/config/BddProperties;Lcom/ragin/bdd/cucumber/config/BddProperties$Authorization;Lcom/ragin/bdd/cucumber/config/BddProperties$Proxy;Lcom/ragin/bdd/cucumber/config/BddProperties$Server;Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;Ljava/util/Map;Ljava/util/Map;Lcom/ragin/bdd/cucumber/config/BddProperties$Logging;Ljava/util/Map;Ljava/lang/String;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/config/BddProperties;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAuthorization ()Lcom/ragin/bdd/cucumber/config/BddProperties$Authorization;
+	public final fun getClients ()Ljava/util/Map;
+	public final fun getDefaultClient ()Ljava/lang/String;
 	public final fun getLogging ()Lcom/ragin/bdd/cucumber/config/BddProperties$Logging;
 	public final fun getProxy ()Lcom/ragin/bdd/cucumber/config/BddProperties$Proxy;
 	public final fun getScenarioContext ()Ljava/util/Map;
@@ -46,6 +54,26 @@ public final class com/ragin/bdd/cucumber/config/BddProperties$Authorization$Aut
 	public final fun getNoscope ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/config/BddProperties$Client {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Boolean;
+	public final fun component3 ()Ljava/lang/Boolean;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;)Lcom/ragin/bdd/cucumber/config/BddProperties$Client;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/config/BddProperties$Client;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/ragin/bdd/cucumber/config/BddProperties$Client;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDisableCheck ()Ljava/lang/Boolean;
+	public final fun getDisableHostnameCheck ()Ljava/lang/Boolean;
+	public final fun getSslBundle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/ragin/bdd/cucumber/config/BddProperties$Companion {
 }
 
 public final class com/ragin/bdd/cucumber/config/BddProperties$Logging {
@@ -94,11 +122,15 @@ public final class com/ragin/bdd/cucumber/config/BddProperties$SSL {
 	public fun <init> ()V
 	public fun <init> (Z)V
 	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (ZZ)V
+	public synthetic fun <init> (ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Z
-	public final fun copy (Z)Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;
-	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;ZILjava/lang/Object;)Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;
+	public final fun component2 ()Z
+	public final fun copy (ZZ)Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;
+	public static synthetic fun copy$default (Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;ZZILjava/lang/Object;)Lcom/ragin/bdd/cucumber/config/BddProperties$SSL;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDisableCheck ()Z
+	public final fun getDisableHostnameCheck ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -255,6 +287,7 @@ public final class com/ragin/bdd/cucumber/core/ScenarioStateContext {
 	public final fun addJsonIgnoringExtraFields ()V
 	public static final fun current ()Lcom/ragin/bdd/cucumber/core/ScenarioStateContext;
 	public final fun getBearerToken ()Ljava/lang/String;
+	public final fun getClientName ()Ljava/lang/String;
 	public final fun getDefaultBearerToken ()Ljava/lang/String;
 	public final fun getDynamicProxyHost ()Ljava/lang/String;
 	public final fun getDynamicProxyPort ()Ljava/lang/Integer;
@@ -276,6 +309,7 @@ public final class com/ragin/bdd/cucumber/core/ScenarioStateContext {
 	public final fun resolveEntry (Ljava/lang/String;)Ljava/lang/String;
 	public final fun resolveFileEntry (Ljava/lang/String;)[B
 	public final fun setBearerToken (Ljava/lang/String;)V
+	public final fun setClientName (Ljava/lang/String;)V
 	public final fun setDefaultBearerToken (Ljava/lang/String;)V
 	public final fun setDynamicProxyHost (Ljava/lang/String;)V
 	public final fun setDynamicProxyPort (Ljava/lang/Integer;)V

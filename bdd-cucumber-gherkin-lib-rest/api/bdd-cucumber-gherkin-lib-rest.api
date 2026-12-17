@@ -184,6 +184,10 @@ public class com/ragin/bdd/cucumber/rest/httpclient/BddRestClient {
 
 public class com/ragin/bdd/cucumber/rest/httpclient/ClientHttpRequestFactory {
 	public fun <init> (Lcom/ragin/bdd/cucumber/config/BddProperties;)V
+	public fun <init> (Lcom/ragin/bdd/cucumber/config/BddProperties;Ljavax/net/ssl/SSLContext;)V
+	public fun <init> (Lcom/ragin/bdd/cucumber/config/BddProperties;Ljavax/net/ssl/SSLContext;Z)V
+	public fun <init> (Lcom/ragin/bdd/cucumber/config/BddProperties;Ljavax/net/ssl/SSLContext;ZZ)V
+	public synthetic fun <init> (Lcom/ragin/bdd/cucumber/config/BddProperties;Ljavax/net/ssl/SSLContext;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	protected final fun createHttpClient (Ljava/lang/String;Ljava/lang/Integer;)Lorg/apache/hc/client5/http/impl/classic/CloseableHttpClient;
 	public static synthetic fun createHttpClient$default (Lcom/ragin/bdd/cucumber/rest/httpclient/ClientHttpRequestFactory;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Lorg/apache/hc/client5/http/impl/classic/CloseableHttpClient;
 	public final fun createRequestFactory ()Lorg/springframework/http/client/ClientHttpRequestFactory;

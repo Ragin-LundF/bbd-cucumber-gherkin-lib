@@ -63,7 +63,7 @@ open class BddRestClient(
      * ```
      *
      * A request factory set here replaces the one of the library, and with it the proxy sentence, the
-     * security scan proxy and `cucumbertest.ssl.disableCheck`.
+     * security scan proxy and the `cucumbertest.ssl.*` checks.
      */
     protected open fun customize(builder: RestClient.Builder) {
         // no customization by default

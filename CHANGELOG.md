@@ -28,6 +28,9 @@ Both were due for removal in 4.0.0 and are removed now as a one-time exception t
 - `${KEY}` placeholders are now replaced in request and expected response bodies (see "New features"). A body that
   already contains `${X}` literally, where `X` is a key of the scenario context, is now replaced. Other `${...}` texts,
   such as `${json-unit.ignore}`, stay unchanged.
+- `BddProperties.copy(...)` and `BddProperties.SSL.copy(...)` have a new JVM signature, because both classes got new
+  constructor parameters. Code compiled against an older version that calls `copy(...)` must be recompiled; the source
+  code stays unchanged. The constructors keep their old signatures.
 
 ## New features
 
@@ -52,6 +55,11 @@ Then I ensure that the response code is 201 and the body is equal to
 { "id": "${json-unit.ignore}", "customerId": "${CUSTOMER_ID}" }
 """
 ```
+
+### Switch off the hostname check separately
+The new `cucumbertest.ssl.disable-hostname-check: true` accepts a trusted server certificate that was issued for another host.
+It is independent of `cucumbertest.ssl.disable-check`, which trusts every certificate but still checks the host name
+(unchanged). Set both to switch off all certificate checks.
 
 ### Configure the HTTP client of the library
 `BddRestClient` has a new hook `protected open fun customize(builder: RestClient.Builder)`, called before every build
