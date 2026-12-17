@@ -10,6 +10,25 @@ Both were due for removal in 4.0.0 and are removed now as a one-time exception t
   3.8.0). The flag had no effect: the Liquibase connection is always closed once the script has finished. Remove the
   property from your configuration.
 
+## Compatibility
+- A request that fails without a response (connection refused, timeout, dropped connection) no longer keeps the
+  response of the previous request. Before, a following check such as `I ensure that the status code of the response
+  is 200` could pass on that stale response although the call had failed. Such a scenario now fails, and the response
+  checks report `No response received` instead of a `NullPointerException`. A poll request treats an attempt without
+  a response as not matched yet and keeps polling.
+- A poll request that never matches no longer waits one more interval after its last attempt, and the report line
+  `polling finished after X of N attempts` shows the real number of attempts instead of `0`.
+- The shared `BddRestClient` is no longer rebuilt for every glue instance of every scenario, only when the proxy
+  changes (proxy sentence, security scan). This saves a new connection pool per scenario in large suites, and
+  connections are now reused across scenarios. The client is built on first use instead of in the constructor.
+
+## New features
+
+### Configure the HTTP client of the library
+`BddRestClient` has a new hook `protected open fun customize(builder: RestClient.Builder)`, called before every build
+of the client. Subclass `BddRestClient`, override `customize` (for example to set up mutual TLS with a Spring SSL
+bundle) and register the subclass as a bean; it replaces the default one. See the KDoc of `customize` for an example.
+
 # Release 4.0.0
 
 ## Breaking changes

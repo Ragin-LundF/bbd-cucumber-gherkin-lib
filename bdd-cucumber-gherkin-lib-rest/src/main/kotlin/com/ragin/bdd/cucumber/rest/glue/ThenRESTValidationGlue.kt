@@ -4,9 +4,9 @@ import com.jayway.jsonpath.JsonPath
 import com.ragin.bdd.cucumber.config.BddProperties
 import com.ragin.bdd.cucumber.core.BaseCucumberCore
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.executionTime
-import com.ragin.bdd.cucumber.core.ScenarioStateContext.latestResponse
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.scenarioContextMap
 import com.ragin.bdd.cucumber.rest.extensions.asNonNullMap
+import com.ragin.bdd.cucumber.rest.utils.receivedResponse
 import com.ragin.bdd.cucumber.utils.BddJsonUtils
 import io.cucumber.datatable.DataTable
 import io.cucumber.java.en.Then
@@ -32,11 +32,11 @@ class ThenRESTValidationGlue(
      */
     @Then("I ensure that the status code of the response is {int}")
     fun thenEnsureThatTheStatusCodeOfTheResponseIs(expectedStatusCode: Int) {
+        val actualStatusCode = receivedResponse().statusCode.value()
         assertEquals(
             expected = expectedStatusCode,
-            actual = latestResponse?.statusCode?.value(),
-            message = "Status code does not match! " +
-                "Expected: $expectedStatusCode, actual: ${latestResponse?.statusCode?.value()}"
+            actual = actualStatusCode,
+            message = "Status code does not match! Expected: $expectedStatusCode, actual: $actualStatusCode"
         )
     }
 
@@ -56,13 +56,13 @@ class ThenRESTValidationGlue(
         val expectedBody = readFileAsString(path = pathToFile)
         assertJSONisEqual(
             expected = expectedBody,
-            actual = latestResponse!!.body
+            actual = receivedResponse().body
         )
     }
 
     @Then("I ensure, that the header {string} is equal to {string}")
     fun thenEnsureHeaderIsEqualTo(headerName: String, expectedValue: String) {
-        val header = latestResponse!!.headers.getOrEmpty(headerName).joinToString(",")
+        val header = receivedResponse().headers.getOrEmpty(headerName).joinToString(",")
         assertEquals(
             expected = expectedValue,
             actual = header,
@@ -83,14 +83,14 @@ class ThenRESTValidationGlue(
     fun thenEnsureTheBodyOfTheResponseIsEqualTo(expectedBody: String) {
         assertJSONisEqual(
             expected = expectedBody,
-            actual = latestResponse!!.body
+            actual = receivedResponse().body
         )
     }
 
     @Then("I ensure that the body of the response contains a field {string} with the value {string}")
     fun thenEnsureTheBodyOfTheResponseContainsFieldWithValue(fieldName: String, value: String) {
         jsonUtils.validateJsonField(
-            originalJson = latestResponse!!.body,
+            originalJson = receivedResponse().body,
             fieldPath = fieldName,
             expectedValue = value
         )
@@ -100,7 +100,7 @@ class ThenRESTValidationGlue(
     fun thenEnsureTheBodyOfTheResponseContainsFieldWithValues(dataTable: DataTable) {
         dataTable.asNonNullMap().forEach { (fieldPath, expectedValue) ->
             jsonUtils.validateJsonField(
-                originalJson = latestResponse!!.body,
+                originalJson = receivedResponse().body,
                 fieldPath = fieldPath,
                 expectedValue = expectedValue
             )
@@ -121,12 +121,12 @@ class ThenRESTValidationGlue(
     fun thenEnsureTheResponseCodeAndBodyIsEqualTo(expectedStatusCode: Int, expectedBody: String) {
         assertEquals(
             expected = expectedStatusCode,
-            actual = Integer.valueOf(latestResponse!!.statusCode.value()),
+            actual = Integer.valueOf(receivedResponse().statusCode.value()),
             message = "Status code does not match!"
         )
         assertJSONisEqual(
             expected = expectedBody,
-            actual = latestResponse!!.body
+            actual = receivedResponse().body
         )
     }
 
@@ -147,12 +147,12 @@ class ThenRESTValidationGlue(
         val expectedBody = readFileAsString(path = pathToFile)
         assertEquals(
             expected = expectedStatusCode,
-            actual = Integer.valueOf(latestResponse!!.statusCode.value()),
+            actual = Integer.valueOf(receivedResponse().statusCode.value()),
             message = "Status code does not match!"
         )
         assertJSONisEqual(
             expected = expectedBody,
-            actual = latestResponse!!.body
+            actual = receivedResponse().body
         )
     }
 
@@ -173,11 +173,7 @@ class ThenRESTValidationGlue(
         assertNotNull(actual = fieldName)
         assertNotNull(actual = contextName)
         assertNotNull(
-            actual = latestResponse,
-            message = "response was null!"
-        )
-        assertNotNull(
-            actual = latestResponse!!.body,
+            actual = receivedResponse().body,
             message = "body of response was null!"
         )
 
@@ -185,7 +181,7 @@ class ThenRESTValidationGlue(
         if (!jsonPath.startsWith("$.")) {
             jsonPath = "$.$jsonPath"
         }
-        val documentContext = JsonPath.parse(latestResponse!!.body)
+        val documentContext = JsonPath.parse(receivedResponse().body)
         val field = documentContext.read(jsonPath, Any::class.java)
         val contextKey = replaceTrailingAndLeadingQuotes(value = contextName)
         scenarioContextMap[contextKey] = field.toString()

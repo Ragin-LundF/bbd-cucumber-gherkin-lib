@@ -94,17 +94,16 @@ class ServiceUrlResolver(private val environment: Environment, private val bddPr
      */
     private fun discoverPorts(): Map<String, String> {
         val configurableEnvironment = environment as? ConfigurableEnvironment ?: return emptyMap()
-        val localPortRegex = Regex(pattern = LOCAL_PORT_PATTERN)
         val ports = mutableMapOf<String, String>()
 
         configurableEnvironment.propertySources
             .filterIsInstance<EnumerablePropertySource<*>>()
             .forEach { propertySource ->
                 propertySource.propertyNames.forEach { propertyName ->
-                    val serviceName = localPortRegex.find(input = propertyName)?.groupValues?.get(1)
-                    val port = propertySource.getProperty(propertyName)
-                    if (serviceName != null && port != null && !ports.containsKey(key = serviceName)) {
-                        ports[serviceName] = port.toString()
+                    // the name decides first, so values of unrelated properties are never read
+                    val serviceName = LOCAL_PORT_REGEX.find(input = propertyName)?.groupValues?.get(1)
+                    if (serviceName != null && !ports.containsKey(key = serviceName)) {
+                        propertySource.getProperty(propertyName)?.let { port -> ports[serviceName] = port.toString() }
                     }
                 }
             }
@@ -198,5 +197,9 @@ class ServiceUrlResolver(private val environment: Environment, private val bddPr
         }
 
         return environment.resolvePlaceholders(value)
+    }
+
+    private companion object {
+        val LOCAL_PORT_REGEX = Regex(pattern = LOCAL_PORT_PATTERN)
     }
 }

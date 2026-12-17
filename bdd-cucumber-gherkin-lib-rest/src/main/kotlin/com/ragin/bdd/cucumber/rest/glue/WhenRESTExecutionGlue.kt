@@ -7,6 +7,7 @@ import com.ragin.bdd.cucumber.core.ScenarioStateContext.editableBody
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.uriPath
 import com.ragin.bdd.cucumber.rest.httpclient.BddRestClient
 import com.ragin.bdd.cucumber.rest.utils.RequestLoggerUtils
+import com.ragin.bdd.cucumber.rest.utils.receivedResponse
 import com.ragin.bdd.cucumber.utils.BddJsonUtils
 import io.cucumber.datatable.DataTable
 import io.cucumber.java.ParameterType
@@ -487,37 +488,43 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
         )
 
         val maximumPolls = ScenarioStateContext.polling.numberOfPolls
-        var repeatLoop = 0
-        loop@ for (i in 1..ScenarioStateContext.polling.numberOfPolls) {
+        var attempts = 0
+        var mismatch: Throwable? = null
+        while (attempts < maximumPolls) {
+            if (attempts > 0) {
+                TimeUnit.SECONDS.sleep(ScenarioStateContext.polling.pollEverySeconds)
+            }
+            attempts++
             executeRequest(
                 httpMethod = httpMethod,
                 authorized = authorized
             )
-            pollLogger.logPollAttempt(attempt = i, maximumAttempts = ScenarioStateContext.polling.numberOfPolls)
+            pollLogger.logPollAttempt(attempt = attempts, maximumAttempts = maximumPolls)
 
-            runCatching {
-                evaluateBody(expectedBody = expectedBody)
-                assertEquals(
-                    expected = expectedStatusCode,
-                    actual = ScenarioStateContext.latestResponse!!.statusCode.value(),
-                    message = "Expected status code $expectedStatusCode but was " +
-                        "${ScenarioStateContext.latestResponse!!.statusCode.value()}"
-                )
-                repeatLoop = i
-                break@loop
-            }.onFailure {
-                TimeUnit.SECONDS.sleep(ScenarioStateContext.polling.pollEverySeconds)
+            mismatch = runCatching {
+                assertResponseMatches(expectedStatusCode = expectedStatusCode, expectedBody = expectedBody)
+            }.exceptionOrNull()
+            if (mismatch == null) {
+                break
             }
         }
 
-        reporter.summary(line = "${Markers.POLL} polling finished after $repeatLoop of $maximumPolls attempts")
+        reporter.summary(line = "${Markers.POLL} polling finished after $attempts of $maximumPolls attempts")
 
+        // No attempt configured: check the latest response once.
+        if (attempts == 0) {
+            assertResponseMatches(expectedStatusCode = expectedStatusCode, expectedBody = expectedBody)
+        }
+        mismatch?.let { throw it }
+    }
+
+    private fun assertResponseMatches(expectedStatusCode: Int, expectedBody: String?) {
         evaluateBody(expectedBody = expectedBody)
+        val actualStatusCode = receivedResponse().statusCode.value()
         assertEquals(
             expected = expectedStatusCode,
-            actual = ScenarioStateContext.latestResponse!!.statusCode.value(),
-            message = "Expected status code $expectedStatusCode but was " +
-                "${ScenarioStateContext.latestResponse!!.statusCode.value()}"
+            actual = actualStatusCode,
+            message = "Expected status code $expectedStatusCode but was $actualStatusCode"
         )
     }
 
@@ -530,7 +537,7 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
         if (!expectedBody.isNullOrEmpty()) {
             assertJSONisEqual(
                 expected = expectedBody,
-                actual = ScenarioStateContext.latestResponse!!.body
+                actual = receivedResponse().body
             )
         }
     }

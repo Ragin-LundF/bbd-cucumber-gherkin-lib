@@ -61,9 +61,7 @@ abstract class BaseRESTExecutionGlue(
             )
         }
 
-        // A new request factory per scenario, so that a proxy of the previous scenario is not kept.
-        // https://stackoverflow.com/questions/16748969/java-net-httpretryexception-cannot-retry-due-to-server-authentication-in-strea
-        // https://github.com/spring-projects/spring-framework/issues/14004
+        // Builds a new client only if the proxy changed since the last build.
         restClient.rebuild()
     }
 
@@ -111,20 +109,7 @@ abstract class BaseRESTExecutionGlue(
         val targetUrl = targetUrlFor(path = path)
         requestLogger.logRequest(httpMethod = httpMethod, url = targetUrl, body = body, headers = headers)
 
-        val startedAt = System.currentTimeMillis()
-        runCatching {
-            setLatestResponse(
-                latestResponse = exchange(
-                    httpMethod = httpMethod,
-                    url = targetUrl,
-                    headers = headers,
-                    body = requestBody
-                )
-            )
-        }.onFailure { error ->
-            handleRestError(error = error)
-        }
-        requestLogger.logResponse(durationMillis = System.currentTimeMillis() - startedAt)
+        sendAndStoreResponse(httpMethod = httpMethod, url = targetUrl, headers = headers, body = requestBody)
     }
 
     /**
@@ -166,20 +151,7 @@ abstract class BaseRESTExecutionGlue(
         val targetUrl = targetUrlFor(path = path)
         requestLogger.logRequest(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers)
 
-        val startedAt = System.currentTimeMillis()
-        runCatching {
-            setLatestResponse(
-                latestResponse = exchange(
-                    httpMethod = HttpMethod.POST,
-                    url = targetUrl,
-                    headers = headers,
-                    body = formDataMap
-                )
-            )
-        }.onFailure { error ->
-            handleRestError(error = error)
-        }
-        requestLogger.logResponse(durationMillis = System.currentTimeMillis() - startedAt)
+        sendAndStoreResponse(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers, body = formDataMap)
     }
 
     /**
@@ -218,10 +190,17 @@ abstract class BaseRESTExecutionGlue(
             encodedDataMap = map
         )
 
+        sendAndStoreResponse(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers, body = map)
+    }
+
+    private fun sendAndStoreResponse(httpMethod: HttpMethod, url: String, headers: HttpHeaders, body: Any?) {
+        // A call that fails without a response must not leave the previous one behind. Cleared directly, not via
+        // the open setLatestResponse, so overrides see no extra call.
+        ScenarioStateContext.latestResponse = null
         val startedAt = System.currentTimeMillis()
         runCatching {
             setLatestResponse(
-                latestResponse = exchange(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers, body = map)
+                latestResponse = exchange(httpMethod = httpMethod, url = url, headers = headers, body = body)
             )
         }.onFailure { error ->
             handleRestError(error = error)
