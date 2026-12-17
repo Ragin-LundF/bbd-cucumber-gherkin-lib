@@ -13,9 +13,13 @@ style:
 complexity:
   TooManyFunctions:
     excludes: ['**/extension/**', '**/test/**', '**/functionalTest/**']
-    allowedFunctionsPerFile: 30
-    allowedFunctionsPerClass: 30
-    allowedFunctionsPerInterface: 30
+    allowedFunctionsPerFile: 15
+    allowedFunctionsPerClass: 15
+    allowedFunctionsPerInterface: 15
+    allowedFunctionsPerObject: 15
+    allowedFunctionsPerEnum: 15
+    ignorePrivate: true
+    ignoreInternal: true
 
 performance:
   # disabled since Kotlin compiler optimizations since 1.1.60

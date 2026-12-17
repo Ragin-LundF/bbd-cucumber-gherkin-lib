@@ -3,6 +3,7 @@ package com.ragin.bdd.cucumbertests.hooks
 import com.ragin.bdd.Application
 import com.ragin.bdd.cucumber.database.executor.DatabaseExecutorService
 import com.ragin.bdd.cucumber.utils.BddJsonUtils
+import com.ragin.bdd.cucumbertests.client.ClientNameHeaderRestClient
 import io.cucumber.java.Before
 import io.cucumber.spring.CucumberContextConfiguration
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan
@@ -22,6 +23,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer
         Application::class,
         DatabaseExecutorService::class,
         BddJsonUtils::class,
+        ClientNameHeaderRestClient::class,
         SimpleCustomUUIDMatcher::class,
         ParameterizedCustomScenarioContextMatcher::class,
         ParameterizedCustomMultiParameterMatcher::class,

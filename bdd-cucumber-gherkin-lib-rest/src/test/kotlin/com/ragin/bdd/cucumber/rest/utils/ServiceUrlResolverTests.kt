@@ -8,6 +8,7 @@ import java.lang.reflect.Proxy
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -66,6 +67,43 @@ internal class ServiceUrlResolverTests {
         assertEquals(expected = "https", actual = service.protocol)
         assertEquals(expected = "example.com", actual = service.host)
         assertEquals(expected = "9090", actual = service.port)
+    }
+
+    @Test
+    internal fun `discovery reads no value of a property that is not a local port`() {
+        val readPropertyNames = mutableListOf<String>()
+        val environment = StandardEnvironment()
+        environment.propertySources.addFirst(
+            object : MapPropertySource(
+                "counting-properties",
+                mapOf("local.server.port" to 8080, "unrelated.secret" to "\${undefined.placeholder}")
+            ) {
+                override fun getProperty(name: String): Any? {
+                    readPropertyNames += name
+                    return super.getProperty(name)
+                }
+            }
+        )
+        val resolver = ServiceUrlResolver(
+            environment = environment,
+            bddProperties = bddPropertiesWith(services = emptyMap())
+        )
+
+        assertEquals(expected = "8080", actual = resolver.knownServices().getValue("server").port)
+        assertFalse(actual = "unrelated.secret" in readPropertyNames)
+    }
+
+    @Test
+    internal fun `the port of the property source with the highest precedence wins`() {
+        val environment = StandardEnvironment()
+        environment.propertySources.addFirst(MapPropertySource("first", mapOf("local.server.port" to 1111)))
+        environment.propertySources.addLast(MapPropertySource("last", mapOf("local.server.port" to 2222)))
+        val resolver = ServiceUrlResolver(
+            environment = environment,
+            bddProperties = bddPropertiesWith(services = emptyMap())
+        )
+
+        assertEquals(expected = "1111", actual = resolver.knownServices().getValue("server").port)
     }
 
     // --- default base paths and prefixes ---

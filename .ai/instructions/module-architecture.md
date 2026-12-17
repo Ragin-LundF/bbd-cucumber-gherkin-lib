@@ -433,9 +433,9 @@ depends on it.
 | `cucumbertest.logging.maxBodyLength` | Int | 8192 | Truncate an attached payload beyond this length |
 | `cucumbertest.proxy.host` | String | `http` | Proxy host |
 | `cucumbertest.proxy.port` | Int? | none | Proxy port |
-| `cucumbertest.ssl.disableCheck` | Boolean | false | Disable SSL cert check |
+| `cucumbertest.ssl.disableCheck` | Boolean | false | Trust every certificate; the host name is still checked |
+| `cucumbertest.ssl.disableHostnameCheck` | Boolean | false | Accept a certificate issued for another host name |
 | `cucumbertest.scenarioContext` | Map<String,String> | empty | Pre-loaded context values |
-| `cucumbertest.liquibase.closeConnection` | Boolean | false | Close Liquibase connection after use |
 
 ---
 

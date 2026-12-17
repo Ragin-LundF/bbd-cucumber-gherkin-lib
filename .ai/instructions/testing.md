@@ -28,6 +28,8 @@ Use this file when adding, modifying, or reviewing tests.
 - All Gherkin sentences must be tested with the Demo-Application under the `bdd-cucumber-gherkin-lib` module in `src/test/kotlin/com/ragin/bdd`.
 - It is intended that this application and its REST-Controllers are located under `test`.
 - No new sentences should be introduced. The library tests itself with its own public sentences only.
+  - Exception: test fixtures below `com.ragin.bdd.cucumbertests.glue` may define their own sentences to simulate a
+    consumer's own glue. They are not library sentences and are not part of the sentence baseline.
 - The sentences in the tests are also used as examples for the library users. They should be clear and concise.
 
 ## Coverage expectations

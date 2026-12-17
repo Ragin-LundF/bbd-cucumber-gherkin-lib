@@ -15,7 +15,9 @@ import org.junit.platform.suite.api.Suite
     key = Constants.GLUE_PROPERTY_NAME,
     value = BddLibConfigConstants.GLUE_PROPERTY_VALUES_REST_DATABASE +
         BddLibConfigConstants.Base.COMMA +
-        "com.ragin.bdd.cucumbertests.hooks"
+        "com.ragin.bdd.cucumbertests.hooks" +
+        BddLibConfigConstants.Base.COMMA +
+        "com.ragin.bdd.cucumbertests.glue"
 )
 @ConfigurationParameter(
     key = Constants.PLUGIN_PROPERTY_NAME,

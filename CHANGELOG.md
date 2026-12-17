@@ -1,3 +1,179 @@
+# Release 4.1.0
+
+## Breaking changes
+
+### Removed members deprecated since 3.8.0
+Both were due for removal in 4.0.0 and are removed now as a one-time exception to the deprecation window.
+- `ScenarioStateContext.setJsonPathOptions(list)` (deprecated since 3.8.0). Use `addJsonIgnoringExtraFields()`,
+  `addJsonIgnoringExtraArrayElements()` or `addJsonIgnoringArrayOrder()` instead.
+- `DatabaseExecutorService.closeConnection` and its property `cucumberTest.liquibase.closeConnection` (deprecated since
+  3.8.0). The flag had no effect: the Liquibase connection is always closed once the script has finished. Remove the
+  property from your configuration.
+
+## Compatibility
+- A request that fails without a response (connection refused, timeout, dropped connection) no longer keeps the
+  response of the previous request. Before, a following check such as `I ensure that the status code of the response
+  is 200` could pass on that stale response although the call had failed. Such a scenario now fails, and the response
+  checks report `No response received` instead of a `NullPointerException`. A poll request treats an attempt without
+  a response as not matched yet and keeps polling.
+- A poll request that never matches no longer waits one more interval after its last attempt, and the report line
+  `polling finished after X of N attempts` shows the real number of attempts instead of `0`.
+- The shared `BddRestClient` is no longer rebuilt for every glue instance of every scenario, only when the proxy
+  changes (proxy sentence, security scan). This saves a new connection pool per scenario in large suites, and
+  connections are now reused across scenarios. The client is built on first use instead of in the constructor.
+- `BaseRESTExecutionGlue` has a new `protected final fun executePollRequestUntilResponseIsEqual`. A subclass that
+  already declares a function with this name (for example copied from the old private poll loop) no longer compiles
+  (`overrides final`), or its calls with named arguments can become ambiguous; an already compiled subclass fails when
+  the class is loaded until it is recompiled. Rename your function or call the one of the base class.
+- `${KEY}` placeholders are now replaced in request and expected response bodies (see "New features"). A body that
+  already contains `${X}` literally, where `X` is a key of the scenario context, is now replaced. Other `${...}` texts,
+  such as `${json-unit.ignore}`, stay unchanged.
+- `BddProperties.copy(...)`, `BddProperties.SSL.copy(...)` and `BddProperties.Service.copy(...)` have a new JVM
+  signature, because these classes got new constructor parameters. Code compiled against an older version that calls
+  `copy(...)` must be recompiled; the source code stays unchanged. The constructors keep their old signatures.
+
+## New features
+
+### `${KEY}` scenario-context placeholders in bodies
+`${KEY}` is now replaced by the value of the scenario context key `KEY` in request bodies (inline, from a file, and
+edited with the set-property sentences) and in expected response bodies (inline, from a file, and in the poll
+sentences), like it already was in paths. It is plain text: write the quotes yourself (`"${KEY}"` for strings,
+`${KEY}` for numbers, but only quoted placeholders in a body you edit with the set-property sentences, which need
+valid JSON); values are not JSON-escaped and not resolved again. Unknown keys stay unchanged. A request body
+is resolved when it is sent, so the stored body keeps its placeholders; the request log shows the resolved body.
+Form-data and url-encoded requests are not affected.
+```gherkin
+When executing an authorized POST call to "/api/v1/customers" with the body from file "requests/customer.json"
+Then I store the string of the field "$.id" in the context "CUSTOMER_ID" for later usage
+Given that the body of the request is
+"""
+{ "customerId": "${CUSTOMER_ID}" }
+"""
+When executing an authorized POST call to "/api/v1/orders" with previously given body
+Then I ensure that the response code is 201 and the body is equal to
+"""
+{ "id": "${json-unit.ignore}", "customerId": "${CUSTOMER_ID}" }
+"""
+```
+
+### Switch off the hostname check separately
+The new `cucumbertest.ssl.disable-hostname-check: true` accepts a trusted server certificate that was issued for another host.
+It is independent of `cucumbertest.ssl.disable-check`, which trusts every certificate but still checks the host name
+(unchanged). Set both to switch off all certificate checks. Named REST clients have both switches too (see "Several
+named REST clients").
+
+### Configure the HTTP client of the library
+`BddRestClient` has two new hooks, called right before a client is built: `protected open fun customize(builder:
+RestClient.Builder)` for the built-in client `default`, and `protected open fun customize(name: String, builder:
+RestClient.Builder)` for every client, including `default`; for `default`, `customize(builder)` runs first. Subclass
+`BddRestClient`, override a hook (for example to set up mutual TLS with a Spring SSL bundle) and register the subclass
+as a bean; it replaces the default one. See the KDoc of `customize` for an example. A request factory set in a hook
+replaces the one of the library, so that client ignores the proxy sentence, the security scan proxy and the
+`cucumbertest.ssl.*` and client TLS settings.
+
+### Several named REST clients
+A suite can use several HTTP clients, for example one with mutual TLS and one without. Declare them under
+`cucumbertest.clients.<name>` and select one with the new sentence `Given that the REST client "<name>" is used`.
+```yaml
+spring:
+  ssl:
+    bundle:
+      jks:
+        partner-mtls:
+          keystore: { location: classpath:tls/client.p12, password: secret, type: PKCS12 }
+          truststore: { location: classpath:tls/trust.p12, password: secret, type: PKCS12 }
+cucumbertest:
+  clients:
+    partner:
+      ssl-bundle: partner-mtls      # Spring Boot SSL bundle with key and trust material
+    legacy:
+      disable-check: true           # per client; unset = the value of cucumbertest.ssl
+      disable-hostname-check: true
+  default-client: default           # optional; the client used when nothing else selects one
+  services:
+    partner-api:
+      protocol: https
+      host: partner.example.com
+      path-prefixes: ["/partner"]
+      client: partner               # requests to this service use "partner"
+```
+```gherkin
+# goes to partner-api, so it uses the client "partner"
+When executing a GET call to "/partner/orders"
+Given that the REST client "legacy" is used
+When executing a GET call to "/api/v1/status"
+Given that the REST client "default" is used
+```
+- The built-in client is `default`; the name is reserved, so `cucumbertest.clients.default` fails at startup.
+- The sentence holds until it is used again or the scenario ends. The name may be a scenario context key.
+  `default` clears the choice. An unknown name fails and lists the known clients. It is independent of
+  `Given that the service "<name>" is used` (the service decides where a request goes, the client how).
+- Which client a request uses: the sentence, else the `client` of the service the request goes to
+  (`cucumbertest.services.<name>.client`, for that request only), else `cucumbertest.default-client` (unset =
+  `default`). An unknown service client fails at startup, an unknown `default-client` at the first request.
+- With `ssl-bundle`, the bundle's trust material decides and `disable-check` is ignored. Only the key and trust
+  material of a bundle is used; its protocol and cipher options are not applied.
+- Every client is built on first use and follows the proxy sentence and the security scan proxy.
+- A client that only `customize(name, builder)` sets up still needs one property line, for example
+  `cucumbertest.clients.partner.disable-check: false`.
+- Own glue: `restClient.client` returns the selected client (the sentence, else `default-client`). An own
+  `targetUrlFor` (glue override or `RestExecutorHooks`) that does not call `defaultTargetUrlFor` gets no service
+  client.
+
+### Poll from your own glue
+Own glue on top of `BaseRESTExecutionGlue` can poll through the protected function
+`executePollRequestUntilResponseIsEqual`. It sends the prepared request (path from `uriPath`, body from
+`editableBody`) until the status code and, if given, the body match, with the polling configuration of the scenario.
+```kotlin
+@When("I wait until the order is shipped")
+fun waitUntilShipped() {
+    executePollRequestUntilResponseIsEqual(
+        httpMethod = HttpMethod.GET,
+        authorized = true,
+        expectedStatusCode = 200,
+        expectedBody = """{"status": "SHIPPED"}"""
+    )
+}
+```
+
+### Use the REST core without subclassing: `RestExecutor`
+The new public class `RestExecutor` (package `com.ragin.bdd.cucumber.rest.executor`) sends requests, polls and stores
+the response in the `ScenarioStateContext`, without a glue base class. Pass `hooks = null` for the library behaviour,
+or implement `RestExecutorHooks` to change single steps. For the library behaviour of a hook, the executor has
+`defaultPreparePath`, `defaultTargetUrlFor`, `defaultHandleRestError` and `defaultExchange`; for the other three hooks
+it is `ScenarioStateContext.latestResponse = it`, `executor.execute(httpMethod, authorized)` and
+`jsonUtils.assertJsonEquals(...)`. The executor takes the hooks in its constructor, so let the hooks reach it through a
+`by lazy` or `lateinit` property.
+```kotlin
+class OrderSteps(
+    restClient: BddRestClient,
+    bddProperties: BddProperties,
+    jsonUtils: BddJsonUtils,
+    environment: Environment
+) {
+    private val executor = RestExecutor(
+        restClient = restClient,
+        bddProperties = bddProperties,
+        jsonUtils = jsonUtils,
+        environment = { environment },
+        hooks = null
+    )
+
+    @When("I send the order")
+    fun sendOrder() {
+        executor.execute(httpMethod = HttpMethod.POST, authorized = true)
+    }
+}
+```
+`BaseRESTExecutionGlue` now uses a `RestExecutor` itself. Subclasses keep working unchanged, and their overrides (for
+example of `preparePath`, `targetUrlFor`, `setLatestResponse` or `handleRestError`) still take effect.
+
+## Important Update Libraries
+- Jackson (`jackson-databind`) from 3.3.0 to 3.3.1
+- Liquibase from 5.0.4 to 5.0.5
+- Projects on the Spring Boot BOM keep the Jackson and Liquibase versions it manages
+- Gradle from 9.9.2 to 9.9.4, detekt from 2.0.0-alpha.7 to 2.0.0-alpha.8 (build only)
+
 # Release 4.0.0
 
 ## Breaking changes

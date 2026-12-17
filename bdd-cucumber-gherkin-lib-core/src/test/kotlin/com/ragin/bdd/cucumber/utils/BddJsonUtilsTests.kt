@@ -20,7 +20,7 @@ internal class BddJsonUtilsTests {
     private val sampleJson = """{"name":"Alice","age":30}"""
 
     @BeforeTest
-    private fun setUp() {
+    fun setUp() {
         ScenarioStateContext.defaultBearerToken = ""
         ScenarioStateContext.reset()
     }

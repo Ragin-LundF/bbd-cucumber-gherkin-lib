@@ -27,15 +27,28 @@ object ScenarioStateContext {
      * `null` means that the service is derived from the requested path, which is the default.
      */
     var serviceName: String? = null
+
+    /** Client selected for this scenario; `null` uses `BddProperties.defaultClient`. */
+    var clientName: String? = null
     var bearerToken: String? = null
     var editableBody: String? = ""
     var uriPath: String = ""
     var defaultBearerToken: String = ""
+
+    // all four maps are public mutable API: `val` or a read-only type would break consumers
+    // (setters and HashMap in the signatures)
+    @Suppress("DoubleMutabilityForCollection")
     var headerValues: HashMap<String, String> = hashMapOf()
+
+    @Suppress("DoubleMutabilityForCollection")
     var scenarioContextMap: HashMap<String, String> = hashMapOf()
+
+    @Suppress("DoubleMutabilityForCollection")
     var scenarioContextFileMap: HashMap<String, ByteArray> = hashMapOf()
+
+    @Suppress("DoubleMutabilityForCollection")
     var userTokenMap: HashMap<String, String> = hashMapOf()
-    private var jsonPathOptions: MutableList<Option> = mutableListOf()
+    private val jsonPathOptions: MutableList<Option> = mutableListOf()
     var executionTime = -1L
     var dynamicProxyHost: String? = null
     var dynamicProxyPort: Int? = null
@@ -71,6 +84,7 @@ object ScenarioStateContext {
         fileBasePath = ""
         urlBasePath = ""
         serviceName = null
+        clientName = null
         editableBody = ""
         headerValues.clear()
         jsonPathOptions.clear()
@@ -84,24 +98,12 @@ object ScenarioStateContext {
     }
 
     fun resolveFileEntry(key: String): ByteArray {
-        val value = scenarioContextFileMap[key]
-        require(value != null) { "Entry $key not found in scenario file context" }
-
-        return value
+        return requireNotNull(scenarioContextFileMap[key]) { "Entry $key not found in scenario file context" }
     }
 
     fun getJsonPathOptions(): List<Option> {
         // Defensive copy: handing out the backing list lets callers mutate global state.
         return jsonPathOptions.toList()
-    }
-
-    @Deprecated(
-        message = "Replacing the option list wholesale bypasses reset() and has no callers. " +
-            "Use addJsonIgnoringExtraFields/addJsonIgnoringExtraArrayElements/" +
-            "addJsonIgnoringArrayOrder instead. Will be removed in the next major release."
-    )
-    fun setJsonPathOptions(jsonPathOptions: MutableList<Option>) {
-        this.jsonPathOptions = jsonPathOptions
     }
 
     @JvmStatic

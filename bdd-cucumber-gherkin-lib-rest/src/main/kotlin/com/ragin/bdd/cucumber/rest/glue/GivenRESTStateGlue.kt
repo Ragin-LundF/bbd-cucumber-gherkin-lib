@@ -4,6 +4,7 @@ import com.ragin.bdd.cucumber.config.BddProperties
 import com.ragin.bdd.cucumber.core.BaseCucumberCore
 import com.ragin.bdd.cucumber.core.ScenarioStateContext
 import com.ragin.bdd.cucumber.rest.extensions.asNonNullMap
+import com.ragin.bdd.cucumber.rest.httpclient.requireKnownClient
 import com.ragin.bdd.cucumber.utils.BddJsonUtils
 import io.cucumber.datatable.DataTable
 import io.cucumber.java.en.Given
@@ -15,6 +16,8 @@ import java.time.format.DateTimeFormatter
 /**
  * This class contains steps to edit the test state.
  */
+// every public function is a step definition of the public API; splitting the class would break the public API
+@Suppress("TooManyFunctions")
 class GivenRESTStateGlue(jsonUtils: BddJsonUtils, bddProperties: BddProperties) :
     BaseCucumberCore(
         jsonUtils = jsonUtils,
@@ -52,6 +55,23 @@ class GivenRESTStateGlue(jsonUtils: BddJsonUtils, bddProperties: BddProperties) 
     @Given("that the service {string} is used")
     fun givenThatTheServiceIsUsed(serviceName: String) {
         ScenarioStateContext.serviceName = ScenarioStateContext.resolveEntry(key = serviceName)
+    }
+
+    /**
+     * Defines the REST client that the following requests of this scenario are sent with.
+     *
+     * The client names are `default` (the built-in client) plus every name configured under
+     * `cucumbertest.clients`. `default` clears the choice: the following requests use the automatic choice again
+     * (`cucumbertest.default-client`), as at the start of every scenario.
+     *
+     * @param clientName    name of the client, or a scenario context key holding it
+     * @throws IllegalArgumentException if the name is not a known client; the message lists the known ones.
+     */
+    @Given("that the REST client {string} is used")
+    fun givenThatTheRestClientIsUsed(clientName: String) {
+        val resolvedName = ScenarioStateContext.resolveEntry(key = clientName)
+        bddProperties.requireKnownClient(name = resolvedName)
+        ScenarioStateContext.clientName = resolvedName.takeUnless { it == BddProperties.DEFAULT_CLIENT }
     }
 
     /**
@@ -204,44 +224,32 @@ class GivenRESTStateGlue(jsonUtils: BddJsonUtils, bddProperties: BddProperties) 
 
     @Given("that a date {int} days in the past is stored as {string}")
     fun givenDateDaysInPastStoredInContext(daysInPast: Long, contextKey: String) {
-        val now = LocalDate.now()
-        ScenarioStateContext.scenarioContextMap[contextKey] = now.minusDays(daysInPast)
-            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+        storeDate(contextKey = contextKey, date = LocalDate.now().minusDays(daysInPast))
     }
 
     @Given("that a date {int} months in the past is stored as {string}")
     fun givenDateMonthsInPastStoredInContext(daysInPast: Long, contextKey: String) {
-        val now = LocalDate.now()
-        ScenarioStateContext.scenarioContextMap[contextKey] = now.minusMonths(daysInPast)
-            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+        storeDate(contextKey = contextKey, date = LocalDate.now().minusMonths(daysInPast))
     }
 
     @Given("that a date {int} years in the past is stored as {string}")
     fun givenDateYearsInPastStoredInContext(daysInPast: Long, contextKey: String) {
-        val now = LocalDate.now()
-        ScenarioStateContext.scenarioContextMap[contextKey] = now.minusYears(daysInPast)
-            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+        storeDate(contextKey = contextKey, date = LocalDate.now().minusYears(daysInPast))
     }
 
     @Given("that a date {int} days in the future is stored as {string}")
     fun givenDateDaysInFutureStoredInContext(daysInFuture: Long, contextKey: String) {
-        val now = LocalDate.now()
-        ScenarioStateContext.scenarioContextMap[contextKey] = now.plusDays(daysInFuture)
-            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+        storeDate(contextKey = contextKey, date = LocalDate.now().plusDays(daysInFuture))
     }
 
     @Given("that a date {int} months in the future is stored as {string}")
     fun givenDateMonthsInFutureStoredInContext(daysInFuture: Long, contextKey: String) {
-        val now = LocalDate.now()
-        ScenarioStateContext.scenarioContextMap[contextKey] = now.plusMonths(daysInFuture)
-            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+        storeDate(contextKey = contextKey, date = LocalDate.now().plusMonths(daysInFuture))
     }
 
     @Given("that a date {int} years in the future is stored as {string}")
     fun givenDateYearsInFutureStoredInContext(daysInFuture: Long, contextKey: String) {
-        val now = LocalDate.now()
-        ScenarioStateContext.scenarioContextMap[contextKey] = now.plusYears(daysInFuture)
-            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+        storeDate(contextKey = contextKey, date = LocalDate.now().plusYears(daysInFuture))
     }
 
     @Given("that the file {string} is stored as {string}")
@@ -249,5 +257,9 @@ class GivenRESTStateGlue(jsonUtils: BddJsonUtils, bddProperties: BddProperties) 
         val file = readFileAsByteArray(path = filePath)
         ScenarioStateContext.scenarioContextFileMap[contextKey] = file
         ScenarioStateContext.scenarioContextMap[contextKey] = File(filePath).name
+    }
+
+    private fun storeDate(contextKey: String, date: LocalDate) {
+        ScenarioStateContext.scenarioContextMap[contextKey] = date.format(DateTimeFormatter.ISO_LOCAL_DATE)
     }
 }
