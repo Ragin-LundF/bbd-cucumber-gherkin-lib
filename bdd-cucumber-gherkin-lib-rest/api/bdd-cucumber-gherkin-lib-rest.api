@@ -41,6 +41,8 @@ public abstract class com/ragin/bdd/cucumber/rest/glue/BaseRESTExecutionGlue : c
 	public fun <init> (Lcom/ragin/bdd/cucumber/utils/BddJsonUtils;Lcom/ragin/bdd/cucumber/config/BddProperties;Lcom/ragin/bdd/cucumber/rest/httpclient/BddRestClient;)V
 	protected fun exchange (Lorg/springframework/http/HttpMethod;Ljava/lang/String;Lorg/springframework/http/HttpHeaders;Ljava/lang/Object;)Lorg/springframework/http/ResponseEntity;
 	protected fun executeFormDataRequest (Lio/cucumber/datatable/DataTable;Z)V
+	protected final fun executePollRequestUntilResponseIsEqual (Lorg/springframework/http/HttpMethod;ZILjava/lang/String;)V
+	public static synthetic fun executePollRequestUntilResponseIsEqual$default (Lcom/ragin/bdd/cucumber/rest/glue/BaseRESTExecutionGlue;Lorg/springframework/http/HttpMethod;ZILjava/lang/String;ILjava/lang/Object;)V
 	protected fun executeRequest (Lio/cucumber/datatable/DataTable;Lorg/springframework/http/HttpMethod;Z)V
 	protected fun executeRequest (Lorg/springframework/http/HttpMethod;Z)V
 	protected fun executeUrlEncodedRequest (Lio/cucumber/datatable/DataTable;Z)V

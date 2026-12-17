@@ -1,13 +1,10 @@
 package com.ragin.bdd.cucumber.rest.glue
 
 import com.ragin.bdd.cucumber.config.BddProperties
-import com.ragin.bdd.cucumber.constants.BddReportConstants.Markers
 import com.ragin.bdd.cucumber.core.ScenarioStateContext
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.editableBody
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.uriPath
 import com.ragin.bdd.cucumber.rest.httpclient.BddRestClient
-import com.ragin.bdd.cucumber.rest.utils.RequestLoggerUtils
-import com.ragin.bdd.cucumber.rest.utils.receivedResponse
 import com.ragin.bdd.cucumber.utils.BddJsonUtils
 import io.cucumber.datatable.DataTable
 import io.cucumber.java.ParameterType
@@ -16,9 +13,6 @@ import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import org.springframework.http.HttpMethod
 import java.io.IOException
-import java.util.concurrent.TimeUnit
-import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 
 /**
  * This class contains common `When` execution of REST related steps.
@@ -30,8 +24,6 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
         bddProperties = bddProperties,
         restClient = restClient
     ) {
-    private val pollLogger = RequestLoggerUtils(options = bddProperties.logging)
-
     @Given("that a proxy with host {string} and port {string} is configured")
     fun givenProxy(host: String, port: String) {
         val finalHost = ScenarioStateContext.resolveEntry(key = host)
@@ -473,73 +465,6 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
             dataTable = dataTable,
             authorized = true
         )
-    }
-
-    private fun executePollRequestUntilResponseIsEqual(
-        httpMethod: HttpMethod,
-        expectedStatusCode: Int,
-        expectedBody: String? = null,
-        authorized: Boolean
-    ) {
-        assertNotEquals(
-            actual = ScenarioStateContext.polling.numberOfPolls,
-            illegal = -1,
-            message = "Please configure max number of polls!"
-        )
-
-        val maximumPolls = ScenarioStateContext.polling.numberOfPolls
-        var attempts = 0
-        var mismatch: Throwable? = null
-        while (attempts < maximumPolls) {
-            if (attempts > 0) {
-                TimeUnit.SECONDS.sleep(ScenarioStateContext.polling.pollEverySeconds)
-            }
-            attempts++
-            executeRequest(
-                httpMethod = httpMethod,
-                authorized = authorized
-            )
-            pollLogger.logPollAttempt(attempt = attempts, maximumAttempts = maximumPolls)
-
-            mismatch = runCatching {
-                assertResponseMatches(expectedStatusCode = expectedStatusCode, expectedBody = expectedBody)
-            }.exceptionOrNull()
-            if (mismatch == null) {
-                break
-            }
-        }
-
-        reporter.summary(line = "${Markers.POLL} polling finished after $attempts of $maximumPolls attempts")
-
-        // No attempt configured: check the latest response once.
-        if (attempts == 0) {
-            assertResponseMatches(expectedStatusCode = expectedStatusCode, expectedBody = expectedBody)
-        }
-        mismatch?.let { throw it }
-    }
-
-    private fun assertResponseMatches(expectedStatusCode: Int, expectedBody: String?) {
-        evaluateBody(expectedBody = expectedBody)
-        val actualStatusCode = receivedResponse().statusCode.value()
-        assertEquals(
-            expected = expectedStatusCode,
-            actual = actualStatusCode,
-            message = "Expected status code $expectedStatusCode but was $actualStatusCode"
-        )
-    }
-
-    /**
-     * Compare message body with an expected result if the body is present.
-     *
-     * @param expectedBody body
-     */
-    private fun evaluateBody(expectedBody: String?) {
-        if (!expectedBody.isNullOrEmpty()) {
-            assertJSONisEqual(
-                expected = expectedBody,
-                actual = receivedResponse().body
-            )
-        }
     }
 
     /**

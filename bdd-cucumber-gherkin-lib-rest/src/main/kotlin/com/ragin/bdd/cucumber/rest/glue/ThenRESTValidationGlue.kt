@@ -119,15 +119,7 @@ class ThenRESTValidationGlue(
      */
     @Then("I ensure that the response code is {int} and the body is equal to")
     fun thenEnsureTheResponseCodeAndBodyIsEqualTo(expectedStatusCode: Int, expectedBody: String) {
-        assertEquals(
-            expected = expectedStatusCode,
-            actual = Integer.valueOf(receivedResponse().statusCode.value()),
-            message = "Status code does not match!"
-        )
-        assertJSONisEqual(
-            expected = expectedBody,
-            actual = receivedResponse().body
-        )
+        assertStatusCodeAndBody(expectedStatusCode = expectedStatusCode, expectedBody = expectedBody)
     }
 
     /**
@@ -145,15 +137,7 @@ class ThenRESTValidationGlue(
     @Throws(IOException::class)
     fun thenEnsureTheResponseCodeAndBodyAsFileIsEqualTo(expectedStatusCode: Int, pathToFile: String) {
         val expectedBody = readFileAsString(path = pathToFile)
-        assertEquals(
-            expected = expectedStatusCode,
-            actual = Integer.valueOf(receivedResponse().statusCode.value()),
-            message = "Status code does not match!"
-        )
-        assertJSONisEqual(
-            expected = expectedBody,
-            actual = receivedResponse().body
-        )
+        assertStatusCodeAndBody(expectedStatusCode = expectedStatusCode, expectedBody = expectedBody)
     }
 
     /**
@@ -238,6 +222,18 @@ class ThenRESTValidationGlue(
             result = result.replace(regex = REGEX_QUOTE_DOLLAR, replacement = "")
         }
         return result
+    }
+
+    private fun assertStatusCodeAndBody(expectedStatusCode: Int, expectedBody: String) {
+        assertEquals(
+            expected = expectedStatusCode,
+            actual = Integer.valueOf(receivedResponse().statusCode.value()),
+            message = "Status code does not match!"
+        )
+        assertJSONisEqual(
+            expected = expectedBody,
+            actual = receivedResponse().body
+        )
     }
 
     companion object {

@@ -204,44 +204,32 @@ class GivenRESTStateGlue(jsonUtils: BddJsonUtils, bddProperties: BddProperties) 
 
     @Given("that a date {int} days in the past is stored as {string}")
     fun givenDateDaysInPastStoredInContext(daysInPast: Long, contextKey: String) {
-        val now = LocalDate.now()
-        ScenarioStateContext.scenarioContextMap[contextKey] = now.minusDays(daysInPast)
-            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+        storeDate(contextKey = contextKey, date = LocalDate.now().minusDays(daysInPast))
     }
 
     @Given("that a date {int} months in the past is stored as {string}")
     fun givenDateMonthsInPastStoredInContext(daysInPast: Long, contextKey: String) {
-        val now = LocalDate.now()
-        ScenarioStateContext.scenarioContextMap[contextKey] = now.minusMonths(daysInPast)
-            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+        storeDate(contextKey = contextKey, date = LocalDate.now().minusMonths(daysInPast))
     }
 
     @Given("that a date {int} years in the past is stored as {string}")
     fun givenDateYearsInPastStoredInContext(daysInPast: Long, contextKey: String) {
-        val now = LocalDate.now()
-        ScenarioStateContext.scenarioContextMap[contextKey] = now.minusYears(daysInPast)
-            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+        storeDate(contextKey = contextKey, date = LocalDate.now().minusYears(daysInPast))
     }
 
     @Given("that a date {int} days in the future is stored as {string}")
     fun givenDateDaysInFutureStoredInContext(daysInFuture: Long, contextKey: String) {
-        val now = LocalDate.now()
-        ScenarioStateContext.scenarioContextMap[contextKey] = now.plusDays(daysInFuture)
-            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+        storeDate(contextKey = contextKey, date = LocalDate.now().plusDays(daysInFuture))
     }
 
     @Given("that a date {int} months in the future is stored as {string}")
     fun givenDateMonthsInFutureStoredInContext(daysInFuture: Long, contextKey: String) {
-        val now = LocalDate.now()
-        ScenarioStateContext.scenarioContextMap[contextKey] = now.plusMonths(daysInFuture)
-            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+        storeDate(contextKey = contextKey, date = LocalDate.now().plusMonths(daysInFuture))
     }
 
     @Given("that a date {int} years in the future is stored as {string}")
     fun givenDateYearsInFutureStoredInContext(daysInFuture: Long, contextKey: String) {
-        val now = LocalDate.now()
-        ScenarioStateContext.scenarioContextMap[contextKey] = now.plusYears(daysInFuture)
-            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+        storeDate(contextKey = contextKey, date = LocalDate.now().plusYears(daysInFuture))
     }
 
     @Given("that the file {string} is stored as {string}")
@@ -249,5 +237,9 @@ class GivenRESTStateGlue(jsonUtils: BddJsonUtils, bddProperties: BddProperties) 
         val file = readFileAsByteArray(path = filePath)
         ScenarioStateContext.scenarioContextFileMap[contextKey] = file
         ScenarioStateContext.scenarioContextMap[contextKey] = File(filePath).name
+    }
+
+    private fun storeDate(contextKey: String, date: LocalDate) {
+        ScenarioStateContext.scenarioContextMap[contextKey] = date.format(DateTimeFormatter.ISO_LOCAL_DATE)
     }
 }

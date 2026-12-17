@@ -1,9 +1,11 @@
 package com.ragin.bdd.cucumber.rest.glue
 
 import com.ragin.bdd.cucumber.config.BddProperties
+import com.ragin.bdd.cucumber.constants.BddReportConstants.Markers
 import com.ragin.bdd.cucumber.core.BaseCucumberCore
 import com.ragin.bdd.cucumber.core.ScenarioStateContext
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.editableBody
+import com.ragin.bdd.cucumber.core.ScenarioStateContext.resolveEntry
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.scenarioContextFileMap
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.scenarioContextMap
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.uriPath
@@ -12,6 +14,7 @@ import com.ragin.bdd.cucumber.rest.httpclient.BddRestClient
 import com.ragin.bdd.cucumber.rest.utils.RequestLoggerUtils
 import com.ragin.bdd.cucumber.rest.utils.ServiceUrlResolver
 import com.ragin.bdd.cucumber.rest.utils.UrlUtils
+import com.ragin.bdd.cucumber.rest.utils.receivedResponse
 import com.ragin.bdd.cucumber.utils.BddJsonUtils
 import com.ragin.bdd.cucumber.utils.RESTCommunicationUtils.createHTTPHeader
 import com.ragin.bdd.cucumber.utils.RESTCommunicationUtils.prepareDynamicURLWithDataTable
@@ -28,6 +31,9 @@ import org.springframework.http.ResponseEntity
 import org.springframework.util.LinkedMultiValueMap
 import org.springframework.util.MultiValueMap
 import org.springframework.web.client.HttpServerErrorException
+import java.util.concurrent.TimeUnit
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 abstract class BaseRESTExecutionGlue(
     jsonUtils: BddJsonUtils,
@@ -129,19 +135,19 @@ abstract class BaseRESTExecutionGlue(
         val formDataMap: MultiValueMap<String, Any> = LinkedMultiValueMap()
         dataTable.asMultiValueMap().forEach { entry ->
             for (entryItem in entry.value) {
-                val scenarioContextMapValue = scenarioContextMap[entryItem]
+                val resolvedEntry = resolveEntry(key = entryItem)
                 val byteArray = scenarioContextFileMap[entryItem]
                 if (byteArray != null) {
                     formDataMap.add(
                         entry.key,
                         object : ByteArrayResource(byteArray) {
                             override fun getFilename(): String {
-                                return scenarioContextMapValue ?: entryItem
+                                return resolvedEntry
                             }
                         }
                     )
                 } else {
-                    formDataMap.add(entry.key, scenarioContextMapValue ?: entryItem)
+                    formDataMap.add(entry.key, resolvedEntry)
                 }
             }
         }
@@ -191,6 +197,79 @@ abstract class BaseRESTExecutionGlue(
         )
 
         sendAndStoreResponse(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers, body = map)
+    }
+
+    /**
+     * Sends the prepared request (path from `uriPath`, body from `editableBody`) until the response has the
+     * expected status code and, if given, a body equal to [expectedBody]. Uses the polling configuration of the
+     * scenario: at most `numberOfPolls` attempts, `pollEverySeconds` apart. With 0 attempts configured, it only
+     * checks the latest response. Fails if polling is not configured (`numberOfPolls` not set).
+     *
+     * Final on purpose: it calls the open `executeRequest` for each attempt, but adds no override point of its own.
+     *
+     * @param httpMethod            HttpMethod of the request
+     * @param authorized            should the request execute authorized or unauthorized (true = authorized)
+     * @param expectedStatusCode    status code the response must have
+     * @param expectedBody          JSON the response body must be equal to, or `null`/empty to check the status only
+     * @throws AssertionError       if polling is not configured
+     * @throws Throwable            if no attempt matched: the error of the last attempt (usually an AssertionError)
+     */
+    protected final fun executePollRequestUntilResponseIsEqual(
+        httpMethod: HttpMethod,
+        authorized: Boolean,
+        expectedStatusCode: Int,
+        expectedBody: String? = null
+    ) {
+        assertNotEquals(
+            actual = ScenarioStateContext.polling.numberOfPolls,
+            illegal = -1,
+            message = "Please configure max number of polls!"
+        )
+
+        val maximumPolls = ScenarioStateContext.polling.numberOfPolls
+        var attempts = 0
+        var mismatch: Throwable? = null
+        while (attempts < maximumPolls) {
+            if (attempts > 0) {
+                TimeUnit.SECONDS.sleep(ScenarioStateContext.polling.pollEverySeconds)
+            }
+            attempts++
+            executeRequest(
+                httpMethod = httpMethod,
+                authorized = authorized
+            )
+            requestLogger.logPollAttempt(attempt = attempts, maximumAttempts = maximumPolls)
+
+            mismatch = runCatching {
+                assertResponseMatches(expectedStatusCode = expectedStatusCode, expectedBody = expectedBody)
+            }.exceptionOrNull()
+            if (mismatch == null) {
+                break
+            }
+        }
+
+        reporter.summary(line = "${Markers.POLL} polling finished after $attempts of $maximumPolls attempts")
+
+        // No attempt configured: check the latest response once.
+        if (attempts == 0) {
+            assertResponseMatches(expectedStatusCode = expectedStatusCode, expectedBody = expectedBody)
+        }
+        mismatch?.let { throw it }
+    }
+
+    private fun assertResponseMatches(expectedStatusCode: Int, expectedBody: String?) {
+        if (!expectedBody.isNullOrEmpty()) {
+            assertJSONisEqual(
+                expected = expectedBody,
+                actual = receivedResponse().body
+            )
+        }
+        val actualStatusCode = receivedResponse().statusCode.value()
+        assertEquals(
+            expected = expectedStatusCode,
+            actual = actualStatusCode,
+            message = "Expected status code $expectedStatusCode but was $actualStatusCode"
+        )
     }
 
     private fun sendAndStoreResponse(httpMethod: HttpMethod, url: String, headers: HttpHeaders, body: Any?) {
@@ -268,18 +347,13 @@ abstract class BaseRESTExecutionGlue(
     }
 
     protected fun preparePath(dataTable: DataTable): String {
-        var path: String = if (!dataTable.isEmpty) {
+        val path: String = if (!dataTable.isEmpty) {
             prepareDynamicURLWithDataTable(dataTable = dataTable)
         } else {
             uriPath
         }
 
-        val resolvedUri = scenarioContextMap[path]
-        if (resolvedUri != null) {
-            path = resolvedUri
-        }
-
-        return UrlUtils.replacePathPlaceholders(path = path)
+        return UrlUtils.replacePathPlaceholders(path = resolveEntry(key = path))
     }
 
     protected fun handleRestError(error: Throwable) {
