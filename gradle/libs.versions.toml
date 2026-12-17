@@ -1,15 +1,13 @@
 [versions]
+# Kept on the version Spring Boot 4.2.0 manages: a consumer's Spring Boot BOM would pull the stdlib back to it.
 kotlin = "2.4.21"
-detekt = "2.0.0-alpha.7"
+detekt = "2.0.0-alpha.8"
 springBoot = "4.2.0"
 cucumber = "8.1.0"
 testcontainers = "2.0.5"
-# Only for the demo application of the tests: Spring Boot 4.1.1 manages 11.0.24, which has critical CVEs
-# (CVE-2026-65182, CVE-2026-65905, CVE-2026-68525). Drop this once Spring Boot manages 11.0.25 or later.
-tomcat = "11.0.29"
-# Cucumber 8 is built against JUnit 6.1 (e.g. ParallelHierarchicalTestExecutorServiceFactory), but Spring Boot 4.1.1
-# manages 6.0.3. Drop this once Spring Boot manages 6.1 or later.
-junit = "6.1.3"
+# Only for the demo application of the tests: kept on the newest Tomcat, above the 11.0.27 that Spring Boot 4.2.0
+# manages (the pin was added for CVEs in 11.0.24). Drop it once Spring Boot manages the newest Tomcat.
+tomcat = "11.0.30"
 
 #
 [libraries]
@@ -61,7 +59,7 @@ testing-konsist = "com.lemonappdev:konsist:0.18.1"
 jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations" }
 # pinned rather than managed by the Spring Boot BOM: the security core module is published for
 # projects on another Spring Boot generation, which would resolve no version for it at all
-jackson-databind = "tools.jackson.core:jackson-databind:3.3.0"
+jackson-databind = "tools.jackson.core:jackson-databind:3.3.1"
 jackson-jaxb = { module = "tools.jackson.module:jackson-module-jaxb-annotations" }
 jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
 jackson-module-blackbird = { module = "tools.jackson.module:jackson-module-blackbird" }
@@ -69,10 +67,11 @@ jackson-dataformmat-yaml = { module = "tools.jackson.dataformat:jackson-dataform
 jackson-dataformat-csv = { module = "tools.jackson.dataformat:jackson-dataformat-csv" }
 #
 # --- HTTP Client
+# 5.7 needs httpcore5 5.5, but Spring Boot 4.2.0 manages httpcore5 5.4.4 (proxy tunnel tests hang with that pair)
 httpclient = "org.apache.httpcomponents.client5:httpclient5:5.6.5"
 #
 # --- Database
-database-liquibase = "org.liquibase:liquibase-core:5.0.4"
+database-liquibase = "org.liquibase:liquibase-core:5.0.5"
 database-postgres = "org.postgresql:postgresql:42.7.15"
 #
 # --- Testcontainers

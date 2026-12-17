@@ -16,6 +16,8 @@ import java.time.format.DateTimeFormatter
 /**
  * This class contains steps to edit the test state.
  */
+// every public function is a step definition of the public API; splitting the class would break the public API
+@Suppress("TooManyFunctions")
 class GivenRESTStateGlue(jsonUtils: BddJsonUtils, bddProperties: BddProperties) :
     BaseCucumberCore(
         jsonUtils = jsonUtils,

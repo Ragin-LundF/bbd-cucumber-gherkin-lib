@@ -24,8 +24,9 @@ open class BaseCucumberCore(protected val jsonUtils: BddJsonUtils, protected val
      * @param defaultBearerToken default Bearer token
      */
     open fun setDefaultBearerToken(defaultBearerToken: String?) {
-        if (!bddProperties.authorization?.bearerToken?.default.isNullOrEmpty()) {
-            ScenarioStateContext.defaultBearerToken = bddProperties.authorization!!.bearerToken.default!!
+        val configuredDefaultBearerToken = bddProperties.authorization?.bearerToken?.default
+        if (!configuredDefaultBearerToken.isNullOrEmpty()) {
+            ScenarioStateContext.defaultBearerToken = configuredDefaultBearerToken
         }
         ScenarioStateContext.bearerToken = if (ScenarioStateContext.bearerToken.isNullOrEmpty()) {
             defaultBearerToken

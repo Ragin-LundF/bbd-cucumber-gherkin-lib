@@ -168,6 +168,12 @@ class OrderSteps(
 `BaseRESTExecutionGlue` now uses a `RestExecutor` itself. Subclasses keep working unchanged, and their overrides (for
 example of `preparePath`, `targetUrlFor`, `setLatestResponse` or `handleRestError`) still take effect.
 
+## Important Update Libraries
+- Jackson (`jackson-databind`) from 3.3.0 to 3.3.1
+- Liquibase from 5.0.4 to 5.0.5
+- Projects on the Spring Boot BOM keep the Jackson and Liquibase versions it manages
+- Gradle from 9.9.2 to 9.9.4, detekt from 2.0.0-alpha.7 to 2.0.0-alpha.8 (build only)
+
 # Release 4.0.0
 
 ## Breaking changes

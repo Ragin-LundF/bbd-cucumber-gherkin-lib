@@ -15,6 +15,8 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.ResponseEntity
 
+// abstract on purpose: a base for glue classes, never glue itself; making it concrete would change the public ABI
+@Suppress("AbstractClassCanBeConcreteClass")
 abstract class BaseRESTExecutionGlue(
     jsonUtils: BddJsonUtils,
     bddProperties: BddProperties,
@@ -47,7 +49,7 @@ abstract class BaseRESTExecutionGlue(
         bddProperties.scenarioContext.let { scenarioContextMap.putAll(it) }
         if (bddProperties.authorization?.bearerToken?.default.isNullOrEmpty().not()) {
             setDefaultBearerToken(
-                defaultBearerToken = bddProperties.authorization!!.bearerToken.default
+                defaultBearerToken = bddProperties.authorization?.bearerToken?.default
             )
         }
 

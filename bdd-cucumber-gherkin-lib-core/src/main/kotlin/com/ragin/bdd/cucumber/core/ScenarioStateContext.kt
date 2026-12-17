@@ -34,9 +34,19 @@ object ScenarioStateContext {
     var editableBody: String? = ""
     var uriPath: String = ""
     var defaultBearerToken: String = ""
+
+    // all four maps are public mutable API: `val` or a read-only type would break consumers
+    // (setters and HashMap in the signatures)
+    @Suppress("DoubleMutabilityForCollection")
     var headerValues: HashMap<String, String> = hashMapOf()
+
+    @Suppress("DoubleMutabilityForCollection")
     var scenarioContextMap: HashMap<String, String> = hashMapOf()
+
+    @Suppress("DoubleMutabilityForCollection")
     var scenarioContextFileMap: HashMap<String, ByteArray> = hashMapOf()
+
+    @Suppress("DoubleMutabilityForCollection")
     var userTokenMap: HashMap<String, String> = hashMapOf()
     private val jsonPathOptions: MutableList<Option> = mutableListOf()
     var executionTime = -1L
@@ -88,10 +98,7 @@ object ScenarioStateContext {
     }
 
     fun resolveFileEntry(key: String): ByteArray {
-        val value = scenarioContextFileMap[key]
-        require(value != null) { "Entry $key not found in scenario file context" }
-
-        return value
+        return requireNotNull(scenarioContextFileMap[key]) { "Entry $key not found in scenario file context" }
     }
 
     fun getJsonPathOptions(): List<Option> {

@@ -60,12 +60,9 @@ open class ClientHttpRequestFactory @JvmOverloads constructor(
             httpClientBuilder.setConnectionManager(connectionManager)
         }
 
-        var proxyHostUsed: String? = null
-        var proxyPortUsed: Int? = null
-        if (hasProxyConfigured()) {
-            proxyHostUsed = bddProperties.proxy!!.host
-            proxyPortUsed = bddProperties.proxy!!.port
-        }
+        val configuredProxy = bddProperties.proxy?.takeIf { it.host.isNotEmpty() && (it.port ?: 0) > 0 }
+        var proxyHostUsed: String? = configuredProxy?.host
+        var proxyPortUsed: Int? = configuredProxy?.port
 
         if (proxyHost != null && proxyPort != null) {
             proxyHostUsed = proxyHost
@@ -96,18 +93,14 @@ open class ClientHttpRequestFactory @JvmOverloads constructor(
     }
 
     private fun proxyOrNull(proxyHost: String?, proxyPort: Int?): Pair<String, Int>? {
-        return if (ScenarioStateContext.dynamicProxyHost != null && ScenarioStateContext.dynamicProxyPort != null) {
-            Pair(first = ScenarioStateContext.dynamicProxyHost!!, second = ScenarioStateContext.dynamicProxyPort!!)
+        val dynamicProxyHost = ScenarioStateContext.dynamicProxyHost
+        val dynamicProxyPort = ScenarioStateContext.dynamicProxyPort
+        return if (dynamicProxyHost != null && dynamicProxyPort != null) {
+            Pair(first = dynamicProxyHost, second = dynamicProxyPort)
         } else if (proxyHost != null && proxyPort != null) {
             Pair(first = proxyHost, second = proxyPort)
         } else {
             null
         }
-    }
-
-    private fun hasProxyConfigured(): Boolean {
-        return bddProperties.proxy != null &&
-            bddProperties.proxy!!.host.isNotEmpty() &&
-            bddProperties.proxy!!.port != null && bddProperties.proxy!!.port!! > 0
     }
 }

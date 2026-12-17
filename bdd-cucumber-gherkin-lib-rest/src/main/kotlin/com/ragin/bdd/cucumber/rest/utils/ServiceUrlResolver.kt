@@ -145,8 +145,7 @@ class ServiceUrlResolver(private val environment: Environment, private val bddPr
         }
 
         return environment.getProperty(PROPERTY_SERVLET_CONTEXT_PATH)
-            ?: environment.getProperty(PROPERTY_WEBFLUX_BASE_PATH)
-            ?: ""
+            ?: environment.getProperty(PROPERTY_WEBFLUX_BASE_PATH).orEmpty()
     }
 
     /**

@@ -134,14 +134,13 @@ open class DatabaseGlue(
     private fun generifyDatabaseJSONFiles(data: List<Map<String, Any?>>): List<Map<String, Any>> {
         return data.map { row ->
             row.asSequence()
-                .filter { entry: Map.Entry<String, Any?> -> entry.value != null }
-                .filter { entry: Map.Entry<String, Any?> ->
-                    entry.value !is String || (entry.value is String && (entry.value as String).isNotEmpty())
-                }.associate { (columnName, columnValue) ->
+                .mapNotNull { (columnName, columnValue) -> columnValue?.let { columnName to it } }
+                .filter { (_, columnValue) -> columnValue !is String || columnValue.isNotEmpty() }
+                .associate { (columnName, columnValue) ->
                     generifyDatabaseColumnName(
                         columnName = columnName
                     ) to generifyDatabaseColumnValue(
-                        columnValue = columnValue!!
+                        columnValue = columnValue
                     )
                 }
         }
