@@ -5,67 +5,117 @@ import com.lemonappdev.konsist.api.container.KoScope
 import com.lemonappdev.konsist.api.provider.KoAnnotationProvider
 import com.lemonappdev.konsist.api.provider.KoNameProvider
 import com.lemonappdev.konsist.api.verify.assertTrue
+import java.io.File
+import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
- * Every `@Deprecated` in production code must name the major release that removes it, so no deprecation is
- * forgotten when the next major is cut.
+ * Every `@Deprecated` in production code must name the release that removes it, so no deprecation is forgotten
+ * when that release is cut. See also `.ai/instructions/coding-guidelines.md`.
  *
- * Agreed form: the Kotlin `@Deprecated` message contains `Will be removed in <major>.0.0`, e.g.
- * `@Deprecated(message = "Use newStep. Will be removed in 5.0.0.")`.
+ * Agreed form: the `message` of Kotlin's `@Deprecated` (named or first positional argument) contains
+ * `Will be removed in <major>.<minor>.0`, e.g. `@Deprecated(message = "Use newStep. Will be removed in 4.5.0.")`.
+ * The target must be later than the major.minor of `version` in `gradle.properties`.
  *
- * - Removal happens only with a major release; the library's major follows the Spring Boot major.
- * - The deprecation window is at least three minor releases and three months, so the target is the first major
- *   released after that window, not automatically the next one.
- * - `java.lang.Deprecated` has no message and is therefore always reported; use Kotlin's `@Deprecated`.
+ * - The deprecation window is at least three minor releases and three months; the target is the first release
+ *   after that window.
+ * - The library's major follows the Spring Boot major.
+ * - `java.lang.Deprecated` has no `message` and is therefore always reported; use Kotlin's `@Deprecated`.
+ *
+ * Not checked: `@Deprecated` on a primary constructor, on property accessors, and deprecation through a
+ * typealias or import alias of the annotation.
  */
 internal class DeprecationKonsistTests {
     @Test
-    internal fun `Konsist Deprecation - Every deprecation in production code names its removal version`() {
-        deprecatedDeclarations(scope = Konsist.scopeFromProduction())
-            .assertTrue { it.namesRemovalVersion() }
+    internal fun `Konsist Deprecation - Every deprecation in production code names a future release`() {
+        val productionScope = Konsist.scopeFromProduction()
+        // assertTrue passes on an empty list, so make sure the scope really covers every library module.
+        assertTrue(
+            actual = productionScope.files.map { it.moduleName }.toSet().containsAll(elements = LIBRARY_MODULES),
+            message = "Production scope misses a library module: $LIBRARY_MODULES"
+        )
+
+        val currentVersion = currentVersion()
+        deprecatedDeclarations(scope = productionScope)
+            .assertTrue { it.namesRemovalAfter(currentVersion = currentVersion) }
     }
 
     @Test
-    internal fun `Konsist Deprecation - Deprecations without a major removal version are reported`() {
-        val fixtureScope = Konsist.scopeFromFile(path = FIXTURE_PATH)
+    internal fun `Konsist Deprecation - Deprecations without a future release in the message are reported`() {
+        val deprecated = deprecatedDeclarations(scope = Konsist.scopeFromFile(path = FIXTURE_PATH))
 
-        val reported = deprecatedDeclarations(scope = fixtureScope)
-            .filterNot { it.namesRemovalVersion() }
-            .map { (it as KoNameProvider).name }
-            .toSet()
+        val reported = deprecated.filterNot { it.namesRemovalAfter(currentVersion = FIXTURE_VERSION) }
 
         assertEquals(
             expected = setOf(
-                "constructorPropertyWithoutTarget",
-                "withoutVersion",
-                "minorTarget",
-                "qualifiedWithoutTarget",
-                "javaDeprecated",
-                "nestedWithoutTarget",
-            ),
-            actual = reported,
+                "compliantConstructorProperty",
+                "compliantPositional",
+                "compliantNamed",
+                "compliantMinorTarget",
+            ) + REPORTED_FIXTURE_NAMES,
+            actual = namesOf(declarations = deprecated),
         )
+        assertEquals(expected = REPORTED_FIXTURE_NAMES, actual = namesOf(declarations = reported))
     }
 
     private fun deprecatedDeclarations(scope: KoScope): List<KoAnnotationProvider> {
         return scope.declarations(includeNested = true, includeLocal = true)
             .filterIsInstance<KoAnnotationProvider>()
-            .filter { declaration -> declaration.annotations.any { it.name in DEPRECATED_NAMES } }
+            .filter { declaration -> declaration.annotations.any { it.name == DEPRECATED_NAME } }
     }
 
-    private fun KoAnnotationProvider.namesRemovalVersion(): Boolean {
+    private fun KoAnnotationProvider.namesRemovalAfter(currentVersion: KotlinVersion): Boolean {
         return annotations
-            .filter { it.name in DEPRECATED_NAMES }
-            .all { it.fullyQualifiedName != JAVA_DEPRECATED && REMOVAL_VERSION.containsMatchIn(input = it.text) }
+            .filter { it.name == DEPRECATED_NAME }
+            .all { annotation ->
+                val message = annotation.arguments.firstOrNull { it.name == "message" }
+                    ?: annotation.arguments.firstOrNull()?.takeIf { it.name.isEmpty() }
+                val target = message?.value
+                    ?.let { REMOVAL_VERSION.find(input = it) }
+                    ?.destructured
+                    ?.let { (major, minor) -> KotlinVersion(major = major.toInt(), minor = minor.toInt()) }
+                target != null && target > currentVersion
+            }
+    }
+
+    private fun namesOf(declarations: List<KoAnnotationProvider>): Set<String> {
+        return declarations.filterIsInstance<KoNameProvider>().map { it.name }.toSet()
+    }
+
+    private fun currentVersion(): KotlinVersion {
+        val properties = Properties()
+        File(Konsist.projectRootPath, "gradle.properties").reader().use { properties.load(it) }
+        val (major, minor) = properties.getProperty("version").split('.')
+        return KotlinVersion(major = major.toInt(), minor = minor.toInt())
     }
 
     private companion object {
         const val FIXTURE_PATH =
             "bdd-cucumber-gherkin-lib/src/test/resources/architecture/deprecation/DeprecationSamples.kt"
-        const val JAVA_DEPRECATED = "java.lang.Deprecated"
-        val DEPRECATED_NAMES = setOf("Deprecated", "kotlin.Deprecated", JAVA_DEPRECATED)
-        val REMOVAL_VERSION = Regex(pattern = """Will be removed in \d+\.0\.0""")
+        const val DEPRECATED_NAME = "Deprecated"
+        val FIXTURE_VERSION = KotlinVersion(major = 4, minor = 0)
+        val REMOVAL_VERSION = Regex(pattern = """Will be removed in (\d+)\.(\d+)\.0\b""")
+        val LIBRARY_MODULES = setOf(
+            "bdd-cucumber-gherkin-lib-core",
+            "bdd-cucumber-gherkin-lib-db",
+            "bdd-cucumber-gherkin-lib-rest",
+            "bdd-cucumber-gherkin-lib-security",
+            "bdd-cucumber-gherkin-lib-security-core",
+            "bdd-cucumber-gherkin-lib-security-cve",
+            "bdd-cucumber-gherkin-lib-security-cve-core",
+        )
+        val REPORTED_FIXTURE_NAMES = setOf(
+            "constructorPropertyWithoutTarget",
+            "withoutVersion",
+            "patchTarget",
+            "releasedTarget",
+            "targetOnlyInReplaceWith",
+            "qualifiedWithoutTarget",
+            "javaDeprecated",
+            "javaDeprecatedWithText",
+            "nestedWithoutTarget",
+        )
     }
 }

@@ -1,5 +1,6 @@
 // Fixture for DeprecationKonsistTests. It lives in test resources, so it is never compiled and stays out of the
-// production scope the rule checks.
+// production scope the rule checks. Its package is outside com.ragin.bdd.cucumber so the package-scoped test rules
+// of TestKonsistTests (class names ending in Tests, private members) do not apply to it.
 package com.ragin.bdd.architecture.deprecation
 
 class DeprecationSamples(
@@ -20,14 +21,26 @@ class DeprecationSamples(
     @Deprecated("Will be removed in the next major release.")
     fun withoutVersion() {}
 
-    @Deprecated("Will be removed in 4.3.0.")
-    fun minorTarget() {}
+    @Deprecated("Use newFunction. Will be removed in 4.3.0.")
+    fun compliantMinorTarget() {}
+
+    @Deprecated("Will be removed in 4.3.1.")
+    fun patchTarget() {}
+
+    @Deprecated("Will be removed in 4.0.0.")
+    fun releasedTarget() {}
+
+    @Deprecated(message = "Use newFunction.", replaceWith = ReplaceWith("newFunction() // Will be removed in 5.0.0"))
+    fun targetOnlyInReplaceWith() {}
 
     @kotlin.Deprecated("Use newFunction.")
     fun qualifiedWithoutTarget() {}
 
     @java.lang.Deprecated
     fun javaDeprecated() {}
+
+    @java.lang.Deprecated(since = "Will be removed in 5.0.0")
+    fun javaDeprecatedWithText() {}
 
     class Nested {
         @Deprecated("Use newFunction.")

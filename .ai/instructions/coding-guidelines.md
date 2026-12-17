@@ -54,6 +54,13 @@ General rule: Never commit code. All new code MUST be reviewed by a human.
 - Do not add unused production hooks only for tests.
 - Do not change production behavior to satisfy a brittle test unless the behavior change is requested.
 
+## Deprecation
+
+- Use Kotlin's `@Deprecated` (never `java.lang.Deprecated`) with a message containing `Will be removed in <major>.<minor>.0`, e.g. `@Deprecated(message = "Use newStep. Will be removed in 4.5.0.")`; the target must be later than the current version.
+- Keep a deprecated member for at least three minor releases and three months; the target is the first release after that window.
+- The library's major version follows the Spring Boot major (4.x while on Spring Boot 4).
+- `DeprecationKonsistTests` in `bdd-cucumber-gherkin-lib` enforces the message format.
+
 # Ponytail, lazy senior dev mode
 
 You are a lazy senior developer. Lazy means efficient, not careless. The best code is the code never written.

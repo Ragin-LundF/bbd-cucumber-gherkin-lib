@@ -59,7 +59,7 @@ open class BaseCucumberCore(protected val jsonUtils: BddJsonUtils, protected val
         val name = getFilePath(path = path)
         val resourceAsStream = javaClass.classLoader.getResourceAsStream(name)
             ?: throw FileNotFoundException("Could not find the file $name in the class path.")
-        return resourceAsStream.readBytes().toString(charset = StandardCharsets.UTF_8)
+        return resourceAsStream.use { stream -> stream.readBytes() }.toString(charset = StandardCharsets.UTF_8)
     }
 
     /**
@@ -75,7 +75,7 @@ open class BaseCucumberCore(protected val jsonUtils: BddJsonUtils, protected val
         val name = getFilePath(path = path)
         val resourceAsStream = javaClass.classLoader.getResourceAsStream(name)
             ?: throw FileNotFoundException("Could not find the file $name in the class path.")
-        return resourceAsStream.readBytes()
+        return resourceAsStream.use { stream -> stream.readBytes() }
     }
 
     /**
