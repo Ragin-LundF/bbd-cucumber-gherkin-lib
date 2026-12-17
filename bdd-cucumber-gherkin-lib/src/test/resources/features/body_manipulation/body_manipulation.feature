@@ -155,3 +155,10 @@ Feature: Manipulation of the body
       ]
     }
     """
+
+  Scenario: Resetting the request body sends the next request without the previously given body
+    Given that the file "requests/request.json" is used as the body
+    And that the request body in the scenario context map has been reset
+    # The endpoint requires a body, so only a request without one is rejected.
+    When executing an authorized POST call to "/api/v1/body/manipulate" with previously given body
+    Then I ensure that the status code of the response is 400

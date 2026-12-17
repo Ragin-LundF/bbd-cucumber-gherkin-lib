@@ -241,6 +241,6 @@ class ZapApiClient(private val apiBaseUrl: () -> String) {
         val log = KotlinLogging.logger {}
 
         /** Only trees are read here, so the mapper needs none of the modules the library configures. */
-        val mapper = JsonMapper.builder().build()
+        val mapper: JsonMapper = JsonMapper.builder().build()
     }
 }

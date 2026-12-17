@@ -25,6 +25,13 @@ internal class ScenarioStateContextTests {
     }
 
     @Test
+    internal fun `reset clears the selected client`() {
+        ScenarioStateContext.clientName = "partner"
+        ScenarioStateContext.reset()
+        assertNull(actual = ScenarioStateContext.clientName)
+    }
+
+    @Test
     internal fun `reset clears header values`() {
         ScenarioStateContext.headerValues["X-Custom"] = "value"
         ScenarioStateContext.reset()

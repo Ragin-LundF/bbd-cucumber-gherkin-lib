@@ -154,11 +154,7 @@ class BddJsonUtils(
      * @return the JSON file with the edited field
      */
     fun editJsonField(originalJson: String?, fieldPath: String, newValue: String?): String {
-        // set a JSON path
-        var fieldJSONPath = fieldPath
-        if (!fieldJSONPath.startsWith("$.")) {
-            fieldJSONPath = "$.$fieldJSONPath"
-        }
+        val fieldJSONPath = withRootPrefix(fieldPath = fieldPath)
 
         // read document
         val documentContext = JsonPath.parse(originalJson)
@@ -174,11 +170,7 @@ class BddJsonUtils(
      * @param expectedValue the new value for the field
      */
     fun validateJsonField(originalJson: String?, fieldPath: String, expectedValue: String) {
-        // set a JSON path
-        var fieldJSONPath = fieldPath
-        if (!fieldJSONPath.startsWith("$.")) {
-            fieldJSONPath = "$.$fieldJSONPath"
-        }
+        val fieldJSONPath = withRootPrefix(fieldPath = fieldPath)
 
         // try to resolve value from context. If nothing was found, reset to original
         val expectedValueToCompare = ScenarioStateContext.resolveEntry(key = expectedValue)
@@ -199,6 +191,10 @@ class BddJsonUtils(
                 throw error
             }
         }
+    }
+
+    private fun withRootPrefix(fieldPath: String): String {
+        return if (fieldPath.startsWith("$.")) fieldPath else "$.$fieldPath"
     }
 
     private fun assertFieldValidation(expectedValueToCompare: String, fieldValue: String) {

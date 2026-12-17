@@ -111,6 +111,9 @@ Available glue constants:
 `GLUE_PROPERTY_VALUES_SECURITY` is not folded into the other values: **append** it to one of them,
 and only for the runner that executes the scan (§7).
 
+**Parallel scenarios are not supported.** The scenario state (`ScenarioStateContext`, §3.1) is global
+and shared by all scenarios. Never set `cucumber.execution.parallel.enabled=true`.
+
 ### 2.3 Spring context class
 
 One class per test module, annotated `@CucumberContextConfiguration`. It wires the Spring Boot app,
@@ -166,11 +169,19 @@ cucumberTest:
     payment-mock:
       host: localhost
       port: "7070"
+      client: partner               # optional: REST client for requests to this service
   proxy:
     host: localhost
     port: -1
   ssl:
-    disableCheck: false
+    disable-check: false            # true = trust every certificate (host name still checked)
+    disable-hostname-check: false   # true = accept a certificate issued for another host name
+  clients:                          # optional: named REST clients besides the built-in "default"
+    partner:
+      ssl-bundle: partner-mtls      # Spring Boot SSL bundle (spring.ssl.bundle.*), e.g. for mutual TLS
+      disable-check: false          # unset = the value of cucumberTest.ssl
+      disable-hostname-check: false # unset = the value of cucumberTest.ssl
+  default-client: default           # optional: client used when nothing else selects one
   logging:                          # what the library reports about a call
     request-body: true              # attach the request body to the report
     response-body: true             # attach the response body to the report
@@ -191,6 +202,16 @@ cucumberTest:
   routed to. Use `path-prefixes` when the feature file already spells the prefix out
   (`"/actuator/health"`), `base-path` when it does not (`"/health"`). An empty `path-prefixes` list
   switches the automatic routing of a service off.
+* REST client of a request: the sentence `Given that the REST client "<name>" is used`, else the
+  `client` of the service the request goes to (for that request only), else `default-client`. The
+  name `default` is reserved: `clients.default` and an unknown service `client` fail at startup, an
+  unknown `default-client` at the first request. With `ssl-bundle` only the bundle's key and trust
+  material is used (no protocol/cipher options) and `disable-check` is ignored. Every client is built
+  on first use and follows the proxy sentence and the security scan proxy.
+* Clients in code: subclass `BddRestClient` and override `customize(name, builder)` (every client)
+  or `customize(builder)` (only `default`, runs first). A client set up only in code still needs one
+  property line under `clients`. A request factory set there ignores the proxy, the security scan
+  proxy and the TLS settings above.
 * `cucumbertest.security.*` (§7.4) exists only when the security module is on the classpath, and
   every hook and step of it is a no-op while `cucumbertest.security.enabled` is `false`.
 * `cucumbertest.security.cve.*` (§7a) is separate from it: it has its own `enabled` switch and
@@ -294,6 +315,7 @@ A single object carrying all state between steps:
 | `fileBasePath`          | `that all file paths are relative to`                       | every file lookup                    |
 | `urlBasePath`           | `that all URLs are relative to`                             | URL building                         |
 | `serviceName`           | `that the service ... is used`                              | picks the web server to call         |
+| `clientName`            | `that the REST client ... is used`                          | picks the REST client (`null` = automatic) |
 | `polling`               | polling `Given`s                                            | poll requests                        |
 | `executionTime`         | scenario start                                              | execution-time assertion             |
 
@@ -302,7 +324,7 @@ A single object carrying all state between steps:
 A `@Before` hook resets part of the state before **every** scenario.
 
 **Reset:** `latestResponse`, `editableBody`, `headerValues`, JSON compare options, `fileBasePath`,
-`urlBasePath`, `serviceName`, `bearerToken` (back to the configured default), polling config,
+`urlBasePath`, `serviceName`, `clientName`, `bearerToken` (back to the configured default), polling config,
 `scenarioContextFileMap`, `executionTime` (restarted).
 
 **NOT reset (survives across scenarios and even across feature files):**
@@ -325,7 +347,7 @@ Consequences you must respect:
 
 | Syntax          | Meaning                                                                 | Where                                       |
 |-----------------|-------------------------------------------------------------------------|---------------------------------------------|
-| `${key}`        | replaced by `scenarioContextMap["key"]` (string substitution)            | inside the **URL/API path**                 |
+| `${key}`        | replaced by `scenarioContextMap["key"]` (plain text substitution, no JSON escaping, unknown keys stay; `${key:-default}` only in paths; in bodies edited by set-property sentences use quoted placeholders only) | inside the **URL/API path**, **request bodies** (inline, file, edited; not form-data/url-encoded) and **expected response bodies** (inline, file, poll) |
 | `{name}`        | replaced via the `URI Elements` / `URI Values` data table                | inside the **URL/API path**                 |
 | bare `key`      | many steps resolve a plain argument against the context first, and fall back to the literal value | header values, body property values, bearer token, expected field values, `URI Values`, form-data values |
 | `<placeholder>` | plain Cucumber `Scenario Outline` substitution                           | anywhere in the scenario                    |
@@ -380,6 +402,7 @@ Gherkin keywords are interchangeable — a step registered as `@Then` can be wri
 | `Given that all file paths are relative to "<basePath>"` | prefix for every file argument (end it with `/`) |
 | `Given that all URLs are relative to "<basePath>"` | prefix for every request URL |
 | `Given that the service "<name>" is used` | sends the following requests to that web server (`server`, `management`, or a name from `cucumberTest.services`); use `server` to switch back |
+| `Given that the REST client "<name>" is used` | sends the following requests with that client (`default` or a name from `cucumberTest.clients`, name may be a context key); `default` clears the choice; unknown names fail with the list of known clients; independent of the service sentence |
 | `Given that the API path is "<uri>"` | stores the URI for "previously given URI" steps |
 | `Given that the following users and tokens are existing` + data table `\| user \| token \|` | fills the user→token map (token column is context-resolved) |
 | `Given that the user is "<user>"` | selects that user's bearer token |
@@ -1164,7 +1187,8 @@ Feature: CVE scan
 
 1. **Reuse existing sentences.** Check §4 before writing glue code. If a sentence is genuinely
    missing and you must add one, put it in the project's own glue package, follow the existing
-   phrasing style, and register the package in the runner's `GLUE_PROPERTY_NAME`.
+   phrasing style, and register the package in the runner's `GLUE_PROPERTY_NAME`. For REST calls in
+   own glue, see §8.1.
 2. **No hard-coded dynamic values.** UUIDs, timestamps, generated ids → matcher or context.
    Hard-coded "today" strings are a bug.
 3. **Keep scenarios business-readable.** A scenario describes behaviour, not HTTP mechanics.
@@ -1190,6 +1214,77 @@ Feature: CVE scan
     why the finding was assessed and accepted. Fix the finding instead (§7). The same applies to the CVE scan (§7a):
     never lower its severity; upgrade the library, and add to `vulnerabilities.ignored-ids` only
     with a comment stating why the vulnerability is not exploitable.
+
+### 8.1 REST calls in own glue
+
+Own glue never declares a step or hook in a parent class (Cucumber aborts the run) and reuses the
+library's request code instead of calling the API by hand. Two ways:
+
+**Extend `BaseRESTExecutionGlue`.** The protected `executeRequest`, `executeFormDataRequest`,
+`executeUrlEncodedRequest` and `executePollRequestUntilResponseIsEqual` use the path, headers and
+polling configuration of the scenario; `executeRequest` and the poll send `editableBody`, the form
+requests send the data table. Overrides (for example of `preparePath`, `targetUrlFor`,
+`setLatestResponse` or `handleRestError`) take effect. Do not declare an own function named
+`executePollRequestUntilResponseIsEqual`; it is final in the base class.
+
+```kotlin
+class OrderGlue(
+    jsonUtils: BddJsonUtils,
+    bddProperties: BddProperties,
+    restClient: BddRestClient
+) : BaseRESTExecutionGlue(jsonUtils = jsonUtils, bddProperties = bddProperties, restClient = restClient) {
+    @When("I wait until the order is shipped")
+    fun waitUntilShipped() {
+        executePollRequestUntilResponseIsEqual(
+            httpMethod = HttpMethod.GET,
+            authorized = true,
+            expectedStatusCode = 200,
+            expectedBody = """{"status": "SHIPPED"}"""
+        )
+    }
+}
+```
+
+The poll needs the polling `Given`s of §4.1 (it fails if the number of polls is not set).
+
+**Use `RestExecutor` without subclassing** (package `com.ragin.bdd.cucumber.rest.executor`). It has
+`execute`, `executeFormData`, `executeUrlEncoded` and `poll`, and stores the response in the
+`ScenarioStateContext` like the library sentences. `hooks = null` gives the library behaviour;
+implement `RestExecutorHooks` to change single steps. For the library behaviour of the other hooks,
+use `defaultPreparePath`, `defaultTargetUrlFor`, `defaultHandleRestError` and `defaultExchange` of
+the executor, and `ScenarioStateContext.latestResponse = it`, `executor.execute(httpMethod, authorized)`
+and `jsonUtils.assertJsonEquals(...)` for the other three. The executor takes the hooks in its
+constructor, so let the hooks reach it through a `by lazy` or `lateinit` property. The executor does
+not load `cucumberTest.scenario-context` or the default bearer token, and does not rebuild the client
+on a proxy change (call `configureClient()` for that); the library's REST glue does all of this when
+it is created.
+
+`restClient.client` returns the client selected by `Given that the REST client "<name>" is used`
+(else `default-client`). The client named by a service applies only if `targetUrlFor` calls
+`defaultTargetUrlFor`; an own `targetUrlFor` (glue override or `RestExecutorHooks`) that skips it gets no
+service client.
+
+```kotlin
+class OrderSteps(
+    restClient: BddRestClient,
+    bddProperties: BddProperties,
+    jsonUtils: BddJsonUtils,
+    environment: Environment
+) {
+    private val executor = RestExecutor(
+        restClient = restClient,
+        bddProperties = bddProperties,
+        jsonUtils = jsonUtils,
+        environment = { environment },
+        hooks = null
+    )
+
+    @When("I send the order")
+    fun sendOrder() {
+        executor.execute(httpMethod = HttpMethod.POST, authorized = true)
+    }
+}
+```
 
 ## 9. Checklist before you finish
 

@@ -1,24 +1,18 @@
 package com.ragin.bdd.cucumber.rest.glue
 
 import com.ragin.bdd.cucumber.config.BddProperties
-import com.ragin.bdd.cucumber.constants.BddReportConstants.Markers
 import com.ragin.bdd.cucumber.core.ScenarioStateContext
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.editableBody
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.uriPath
 import com.ragin.bdd.cucumber.rest.httpclient.BddRestClient
-import com.ragin.bdd.cucumber.rest.utils.RequestLoggerUtils
 import com.ragin.bdd.cucumber.utils.BddJsonUtils
 import io.cucumber.datatable.DataTable
 import io.cucumber.java.ParameterType
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.http.HttpMethod
 import java.io.IOException
-import java.util.concurrent.TimeUnit
-import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 
 /**
  * This class contains common `When` execution of REST related steps.
@@ -30,8 +24,6 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
         bddProperties = bddProperties,
         restClient = restClient
     ) {
-    private val pollLogger = RequestLoggerUtils(options = bddProperties.logging)
-
     @Given("that a proxy with host {string} and port {string} is configured")
     fun givenProxy(host: String, port: String) {
         val finalHost = ScenarioStateContext.resolveEntry(key = host)
@@ -135,7 +127,7 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
     }
 
     /**
-     * Execute a {httpMethod} call without authentication to the defined URL with body from file
+     * Execute a {httpMethod} call without authentication to the defined URL with the previously given body
      * and dynamic URL elements.
      *
      * For better separation use the database initializer and use static values instead
@@ -177,33 +169,15 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
     }
 
     /**
-     * Execute an authorized {httpMethod} call to the defined URL with body from file and dynamic URL elements.
+     * Execute an authorized {httpMethod} call to the defined URL with the previously given body
+     * and dynamic URL elements.
      *
-     * For better separation use the database initializer and use static values
-     * instead of transporting them between scenarios!
-     * <br></br>
-     *
-     *
-     * DataTable looks like:
-     * <pre>
-     * | URI Elements  | URI Values |
-     * | resourceId    | abc-def-gh |
-     * | subResourceId | zyx-wvu-ts |
-     * </pre>
-     *
-     * Structure:
-     *
-     *  * First line is the header.
-     *  * 'URI Elements' is the element name of the dynamic URI path without {}.
-     *  * 'URI Values' will be evaluated first from the scenario context.
-     * If context var was not found use value directly
-     *
-     *
-     * !!!ATTENTION!!! This is an Anti-Pattern if you reuse previously stored elements,
-     * but sometimes it can be necessary if Cucumber should work as Test-Suite.
+     * The DataTable format, the resolution of 'URI Elements' and 'URI Values', and the anti-pattern warning
+     * are described at [whenExecutingCallToUriWithBodyAndDynamicURLElement].
      *
      * @param httpMethod HTTP Method
      * @param dataTable DataTable which contains the mapping of dynamic elements and values
+     * @see whenExecutingCallToUriWithBodyAndDynamicURLElement
      */
     @When(
         "executing an authorized {httpMethod} call with previously given API path," +
@@ -276,31 +250,12 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
     /**
      * Execute an authorized {httpMethod} call to the defined URL and dynamic URL elements.
      *
-     * For better separation use the database initializer and use static values instead of
-     * transporting them between scenarios!
-     * <br></br>
-     *
-     *
-     * DataTable looks like:
-     * <pre>
-     * | URI Elements  | URI Values |
-     * | resourceId    | abc-def-gh |
-     * | subResourceId | zyx-wvu-ts |
-     * </pre>
-     *
-     * Structure:
-     *
-     *  * First line is the header.
-     *  * 'URI Elements' is the element name of the dynamic URI path without {}.
-     *  * 'URI Values' will be evaluated first from the scenario context.
-     * If context var was not found use value directly
-     *
-     *
-     * !!!ATTENTION!!! This is an Anti-Pattern if you reuse previously stored elements,
-     * but sometimes it can be necessary if Cucumber should work as Test-Suite.
+     * The DataTable format, the resolution of 'URI Elements' and 'URI Values', and the anti-pattern warning
+     * are described at [whenExecutingCallToUriWithBodyAndDynamicURLElement].
      *
      * @param httpMethod HTTP Method
      * @param dataTable DataTable which contains the mapping of dynamic elements and values
+     * @see whenExecutingCallToUriWithBodyAndDynamicURLElement
      */
     @When(
         "executing an authorized {httpMethod} call with previously given API path and " +
@@ -317,31 +272,12 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
     /**
      * Execute a {httpMethod} call without authentication to the defined URL with dynamic URL elements.
      *
-     * For better separation use the database initializer and use static values
-     * instead of transporting them between scenarios!
-     * <br></br>
-     *
-     *
-     * DataTable looks like:
-     * <pre>
-     * | URI Elements  | URI Values |
-     * | resourceId    | abc-def-gh |
-     * | subResourceId | zyx-wvu-ts |
-     * </pre>
-     *
-     * Structure:
-     *
-     *  * First line is the header.
-     *  * 'URI Elements' is the element name of the dynamic URI path without {}.
-     *  * 'URI Values' will be evaluated first from the scenario context.
-     * If context var was not found use value directly
-     *
-     *
-     * !!!ATTENTION!!! This is an Anti-Pattern if you reuse previously stored elements,
-     * but sometimes it can be necessary if Cucumber should work as Test-Suite.
+     * The DataTable format, the resolution of 'URI Elements' and 'URI Values', and the anti-pattern warning
+     * are described at [whenExecutingCallToUriWithBodyAndDynamicURLElement].
      *
      * @param httpMethod HTTP Method
      * @param dataTable DataTable which contains the mapping of dynamic elements and values
+     * @see whenExecutingCallToUriWithBodyAndDynamicURLElement
      */
     @When(
         "executing a {httpMethod} call with previously given API path and the " +
@@ -531,67 +467,6 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
         )
     }
 
-    private fun executePollRequestUntilResponseIsEqual(
-        httpMethod: HttpMethod,
-        expectedStatusCode: Int,
-        expectedBody: String? = null,
-        authorized: Boolean
-    ) {
-        assertNotEquals(
-            actual = ScenarioStateContext.polling.numberOfPolls,
-            illegal = -1,
-            message = "Please configure max number of polls!"
-        )
-
-        val maximumPolls = ScenarioStateContext.polling.numberOfPolls
-        var repeatLoop = 0
-        loop@ for (i in 1..ScenarioStateContext.polling.numberOfPolls) {
-            executeRequest(
-                httpMethod = httpMethod,
-                authorized = authorized
-            )
-            pollLogger.logPollAttempt(attempt = i, maximumAttempts = ScenarioStateContext.polling.numberOfPolls)
-
-            runCatching {
-                evaluateBody(expectedBody = expectedBody)
-                assertEquals(
-                    expected = expectedStatusCode,
-                    actual = ScenarioStateContext.latestResponse!!.statusCode.value(),
-                    message = "Expected status code $expectedStatusCode but was " +
-                        "${ScenarioStateContext.latestResponse!!.statusCode.value()}"
-                )
-                repeatLoop = i
-                break@loop
-            }.onFailure {
-                TimeUnit.SECONDS.sleep(ScenarioStateContext.polling.pollEverySeconds)
-            }
-        }
-
-        reporter.summary(line = "${Markers.POLL} polling finished after $repeatLoop of $maximumPolls attempts")
-
-        evaluateBody(expectedBody = expectedBody)
-        assertEquals(
-            expected = expectedStatusCode,
-            actual = ScenarioStateContext.latestResponse!!.statusCode.value(),
-            message = "Expected status code $expectedStatusCode but was " +
-                "${ScenarioStateContext.latestResponse!!.statusCode.value()}"
-        )
-    }
-
-    /**
-     * Compare message body with an expected result if the body is present.
-     *
-     * @param expectedBody body
-     */
-    private fun evaluateBody(expectedBody: String?) {
-        if (!expectedBody.isNullOrEmpty()) {
-            assertJSONisEqual(
-                expected = expectedBody,
-                actual = ScenarioStateContext.latestResponse!!.body
-            )
-        }
-    }
-
     /**
      * Definition of {httpMethod} to offer concrete but dynamic parameter type
      *
@@ -601,9 +476,5 @@ class WhenRESTExecutionGlue(jsonUtils: BddJsonUtils, bddProperties: BddPropertie
     @ParameterType("GET|POST|PUT|PATCH|DELETE")
     fun httpMethod(httpMethod: String): HttpMethod {
         return HttpMethod.valueOf(httpMethod)
-    }
-
-    companion object {
-        private val log = KotlinLogging.logger { }
     }
 }

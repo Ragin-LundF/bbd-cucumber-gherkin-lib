@@ -72,3 +72,16 @@ Feature: Authorization with GET tests
     When executing an authorized GET call with previously given URI
     Then I ensure that the status code of the response is 200
     And I ensure that the body of the response is equal to the file "response_authorized.json"
+
+
+  Scenario: Authorized GET call with a bearer token without scopes sends the no-scope token
+    Given that a bearer token without scopes is used
+    When executing an authorized GET call to "/api/v1/user/demo"
+    Then I ensure that the status code of the response is 200
+    And I ensure that the body of the response is equal to
+    """
+    {
+      "username": "demo",
+      "token": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0ZW5hbnRfaWQiOiIxIiwidGVuYW50X25hbWUiOiJhdWRpdCIsImVudGVycHJpc2VfY3VzdG9tZXJfaWQiOiIxMDAiLCJlbnRlcnByaXNlX2N1c3RvbWVyX25hbWUiOiJDTFgiLCJ1c2VyX2lkIjoyLCJ1c2VyX25hbWUiOiJkZW1vIiwiY2xpZW50X2lkIjoiQUJYIiwiaXNzIjoiQ0xYIiwiaWF0IjoxNTUxNTQ5MDIyLCJleHAiOjM1NDg0Mjc3NjAsImp0aSI6Im9pYUVhYThJaEdRQmd1M2VYd1NFcncifQ.E6VBxTBtgpME21GaspJNVNZHABU2ibUqYY4MS9cdDLM"
+    }
+    """

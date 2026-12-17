@@ -4,7 +4,7 @@ import com.ragin.bdd.cucumber.constants.BddLibConstants.BDD_URI_ELEMENTS
 import com.ragin.bdd.cucumber.constants.BddLibConstants.BDD_URI_VALUES
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.bearerToken
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.headerValues
-import com.ragin.bdd.cucumber.core.ScenarioStateContext.scenarioContextMap
+import com.ragin.bdd.cucumber.core.ScenarioStateContext.resolveEntry
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.uriPath
 import io.cucumber.datatable.DataTable
 import org.springframework.http.HttpHeaders
@@ -68,17 +68,11 @@ object RESTCommunicationUtils {
         // Read datatable
         val dataTableRowList = dataTable.asMaps(String::class.java, String::class.java)
         for (stringStringMap in dataTableRowList) {
-            // Try to resolve value from context map
-            if (!stringStringMap[BDD_URI_VALUES].isNullOrEmpty()) {
-                var uriValue = scenarioContextMap[stringStringMap[BDD_URI_VALUES]]
-                // If context map knows nothing about the value, use value directly
-                if (uriValue == null) {
-                    uriValue = stringStringMap[BDD_URI_VALUES]
-                }
-                // replace path with URI key and URI value
+            val uriKey = stringStringMap[BDD_URI_VALUES]
+            if (!uriKey.isNullOrEmpty()) {
                 path = path.replace(
                     oldValue = "{${stringStringMap[BDD_URI_ELEMENTS]}}",
-                    newValue = uriValue!!
+                    newValue = resolveEntry(key = uriKey)
                 )
             }
         }

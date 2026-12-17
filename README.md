@@ -132,6 +132,40 @@ dependencies {
 It needs Docker as well and is not part of the bundle either. Without Cucumber, use
 `bdd-cucumber-gherkin-lib-security-cve-core` instead. See [its README](bdd-cucumber-gherkin-lib-security-cve/README.md).
 
+### Limits
+
+Parallel scenarios are not supported. The scenario state (`ScenarioStateContext`) is global and shared by all
+scenarios, so keep `cucumber.execution.parallel.enabled` off.
+
+### Several REST clients
+
+Besides the built-in client `default`, you can declare named clients, for example one with mutual TLS through a
+Spring Boot SSL bundle. A scenario selects one with a sentence, a service can name its own:
+
+```yaml
+cucumberTest:
+  clients:
+    partner:
+      ssl-bundle: partner-mtls        # spring.ssl.bundle.*
+  services:
+    partner-api:
+      protocol: https
+      host: partner.example.com
+      path-prefixes: ["/partner"]
+      client: partner                 # requests to this service use "partner"
+```
+
+```gherkin
+# goes to partner-api, so it uses the client "partner"
+When executing a GET call to "/partner/orders"
+Given that the REST client "partner" is used
+When executing a GET call to "/api/v1/status"
+Given that the REST client "default" is used
+```
+
+The sentence wins over the service's client, which wins over `cucumberTest.default-client`. The choice ends with
+the scenario. See the [Changelog](CHANGELOG.md) (4.1.0, "Several named REST clients") for all rules.
+
 ## Documentation
 
 Full documentation lives in the **[Wiki](https://github.com/Ragin-LundF/bbd-cucumber-gherkin-lib/wiki)**.

@@ -9,6 +9,13 @@ Use this file for Detekt, SonarQube, ktlint, `.editorconfig`, and lint cleanup.
 - Use the repository `.editorconfig` for formatting.
 - The bundled `config/detekt.yml` contains project-specific overwrites and should be merged with the host project config when adopted.
 
+## Public API (ABI) check
+
+- Every published module with Kotlin sources (all except the bom and the `bdd-cucumber-gherkin-lib` aggregate) keeps
+  its public/protected API in `api/<module>.api`; `checkKotlinAbi` runs with `check`.
+- An intended API change: run `./gradlew updateKotlinAbi` and put the `.api` diff into the PR. An unexpected diff is a
+  breaking change for consumers.
+
 ## Suppression policy
 
 Suppression is a last resort.
