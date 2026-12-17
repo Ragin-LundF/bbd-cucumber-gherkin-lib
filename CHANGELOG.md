@@ -59,14 +59,66 @@ Then I ensure that the response code is 201 and the body is equal to
 ### Switch off the hostname check separately
 The new `cucumbertest.ssl.disable-hostname-check: true` accepts a trusted server certificate that was issued for another host.
 It is independent of `cucumbertest.ssl.disable-check`, which trusts every certificate but still checks the host name
-(unchanged). Set both to switch off all certificate checks.
+(unchanged). Set both to switch off all certificate checks. Named REST clients have both switches too (see "Several
+named REST clients").
 
 ### Configure the HTTP client of the library
 `BddRestClient` has two new hooks, called right before a client is built: `protected open fun customize(builder:
 RestClient.Builder)` for the built-in client `default`, and `protected open fun customize(name: String, builder:
-RestClient.Builder)` for every client, including `default`. Subclass `BddRestClient`, override a hook (for example to
-set up mutual TLS with a Spring SSL bundle) and register the subclass as a bean; it replaces the default one. See the
-KDoc of `customize` for an example.
+RestClient.Builder)` for every client, including `default`; for `default`, `customize(builder)` runs first. Subclass
+`BddRestClient`, override a hook (for example to set up mutual TLS with a Spring SSL bundle) and register the subclass
+as a bean; it replaces the default one. See the KDoc of `customize` for an example. A request factory set in a hook
+replaces the one of the library, so that client ignores the proxy sentence, the security scan proxy and the
+`cucumbertest.ssl.*` and client TLS settings.
+
+### Several named REST clients
+A suite can use several HTTP clients, for example one with mutual TLS and one without. Declare them under
+`cucumbertest.clients.<name>` and select one with the new sentence `Given that the REST client "<name>" is used`.
+```yaml
+spring:
+  ssl:
+    bundle:
+      jks:
+        partner-mtls:
+          keystore: { location: classpath:tls/client.p12, password: secret, type: PKCS12 }
+          truststore: { location: classpath:tls/trust.p12, password: secret, type: PKCS12 }
+cucumbertest:
+  clients:
+    partner:
+      ssl-bundle: partner-mtls      # Spring Boot SSL bundle with key and trust material
+    legacy:
+      disable-check: true           # per client; unset = the value of cucumbertest.ssl
+      disable-hostname-check: true
+  default-client: default           # optional; the client used when nothing else selects one
+  services:
+    partner-api:
+      protocol: https
+      host: partner.example.com
+      path-prefixes: ["/partner"]
+      client: partner               # requests to this service use "partner"
+```
+```gherkin
+# goes to partner-api, so it uses the client "partner"
+When executing a GET call to "/partner/orders"
+Given that the REST client "legacy" is used
+When executing a GET call to "/api/v1/status"
+Given that the REST client "default" is used
+```
+- The built-in client is `default`; the name is reserved, so `cucumbertest.clients.default` fails at startup.
+- The sentence holds until it is used again or the scenario ends. The name may be a scenario context key.
+  `default` clears the choice. An unknown name fails and lists the known clients. It is independent of
+  `Given that the service "<name>" is used` (the service decides where a request goes, the client how).
+- Which client a request uses: the sentence, else the `client` of the service the request goes to
+  (`cucumbertest.services.<name>.client`, for that request only), else `cucumbertest.default-client` (unset =
+  `default`). An unknown service client fails at startup, an unknown `default-client` at the first request.
+- With `ssl-bundle`, the bundle's trust material decides and `disable-check` is ignored. Only the key and trust
+  material of a bundle is used; its protocol and cipher options are not applied.
+- Every client is built on first use and follows the proxy sentence and the security scan proxy.
+- A client that only `customize(name, builder)` sets up still needs one property line, for example
+  `cucumbertest.clients.partner.disable-check: false`.
+- Own glue: `restClient.client` returns the selected client (the sentence, else `default-client`). An own
+  `targetUrlFor` (glue override or `RestExecutorHooks`) that does not call `defaultTargetUrlFor` gets no service
+  client.
 
 ### Poll from your own glue
 Own glue on top of `BaseRESTExecutionGlue` can poll through the protected function

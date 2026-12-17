@@ -157,8 +157,14 @@ cucumberTest:
     management:
       port: "${local.management.port}"
       path-prefixes: ["/actuator"]
+      # client: partner       # optional: REST client for requests to this service
   proxy: { host: localhost, port: -1 }
-  ssl: { disableCheck: false }
+  ssl: { disable-check: false, disable-hostname-check: false }   # trust all certs / skip host name check
+  clients:                    # optional: named REST clients besides the built-in "default"
+    partner:
+      ssl-bundle: partner-mtls        # Spring SSL bundle (spring.ssl.bundle.*), e.g. mutual TLS
+      disable-hostname-check: false   # disable-check / disable-hostname-check unset = cucumberTest.ssl
+  default-client: default     # optional: client used when nothing else selects one
   logging:                    # what is reported about a call
     request-body: true
     response-body: true
@@ -168,6 +174,16 @@ cucumberTest:
     max-body-length: 8192
   databaseless: false         # true = DB steps become no-ops
 ```
+
+REST client of a request: `Given that the REST client "<name>" is used` (sticky for the scenario,
+`default` clears it, an unknown name fails listing the known ones, independent of the service
+sentence), else the service's `client` (that request only), else `default-client`.
+`default` is a reserved name. Only key and trust material of an SSL bundle is used; `disable-check`
+is ignored with a bundle. A client set up only in code (`BddRestClient.customize(name, builder)`;
+`customize(builder)` = `default` only, runs first) still needs one line under `clients`; a request
+factory set there ignores the proxy, the security scan proxy and the TLS settings
+(`cucumberTest.ssl.*`, `ssl-bundle`, `disable-*`). In own glue, `restClient.client` follows the
+sentence.
 
 ### Output while a test runs
 
@@ -188,7 +204,7 @@ One `ScenarioStateContext` carries API path, body, headers, bearer token, contex
 response.
 
 **Reset before each scenario:** response, body, headers, JSON tolerance options, file/URL base
-paths, selected service, bearer token (back to the configured default), polling config, file
+paths, selected service, selected REST client, bearer token (back to the configured default), polling config, file
 context, execution timer.
 **Survives scenarios and feature files:** `scenarioContextMap`, user/token map, `uriPath`, proxy.
 → Set the API path inside the scenario; set base paths in `Background:`.
@@ -227,6 +243,7 @@ asserted directly.
 Given that all file paths are relative to "features/user/"
 Given that all URLs are relative to "/api"
 Given that the service "management" is used                     # only for a second port
+Given that the REST client "partner" is used                     # name or context key; "default" clears it
 Given that the API path is "/api/v1/{resourceId}"
 Given that the following users and tokens are existing        # data table: user | token
 Given that the user is "john_doe"

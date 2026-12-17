@@ -169,11 +169,19 @@ cucumberTest:
     payment-mock:
       host: localhost
       port: "7070"
+      client: partner               # optional: REST client for requests to this service
   proxy:
     host: localhost
     port: -1
   ssl:
-    disableCheck: false
+    disable-check: false            # true = trust every certificate (host name still checked)
+    disable-hostname-check: false   # true = accept a certificate issued for another host name
+  clients:                          # optional: named REST clients besides the built-in "default"
+    partner:
+      ssl-bundle: partner-mtls      # Spring Boot SSL bundle (spring.ssl.bundle.*), e.g. for mutual TLS
+      disable-check: false          # unset = the value of cucumberTest.ssl
+      disable-hostname-check: false # unset = the value of cucumberTest.ssl
+  default-client: default           # optional: client used when nothing else selects one
   logging:                          # what the library reports about a call
     request-body: true              # attach the request body to the report
     response-body: true             # attach the response body to the report
@@ -194,6 +202,16 @@ cucumberTest:
   routed to. Use `path-prefixes` when the feature file already spells the prefix out
   (`"/actuator/health"`), `base-path` when it does not (`"/health"`). An empty `path-prefixes` list
   switches the automatic routing of a service off.
+* REST client of a request: the sentence `Given that the REST client "<name>" is used`, else the
+  `client` of the service the request goes to (for that request only), else `default-client`. The
+  name `default` is reserved: `clients.default` and an unknown service `client` fail at startup, an
+  unknown `default-client` at the first request. With `ssl-bundle` only the bundle's key and trust
+  material is used (no protocol/cipher options) and `disable-check` is ignored. Every client is built
+  on first use and follows the proxy sentence and the security scan proxy.
+* Clients in code: subclass `BddRestClient` and override `customize(name, builder)` (every client)
+  or `customize(builder)` (only `default`, runs first). A client set up only in code still needs one
+  property line under `clients`. A request factory set there ignores the proxy, the security scan
+  proxy and the TLS settings above.
 * `cucumbertest.security.*` (§7.4) exists only when the security module is on the classpath, and
   every hook and step of it is a no-op while `cucumbertest.security.enabled` is `false`.
 * `cucumbertest.security.cve.*` (§7a) is separate from it: it has its own `enabled` switch and
@@ -297,6 +315,7 @@ A single object carrying all state between steps:
 | `fileBasePath`          | `that all file paths are relative to`                       | every file lookup                    |
 | `urlBasePath`           | `that all URLs are relative to`                             | URL building                         |
 | `serviceName`           | `that the service ... is used`                              | picks the web server to call         |
+| `clientName`            | `that the REST client ... is used`                          | picks the REST client (`null` = automatic) |
 | `polling`               | polling `Given`s                                            | poll requests                        |
 | `executionTime`         | scenario start                                              | execution-time assertion             |
 
@@ -305,7 +324,7 @@ A single object carrying all state between steps:
 A `@Before` hook resets part of the state before **every** scenario.
 
 **Reset:** `latestResponse`, `editableBody`, `headerValues`, JSON compare options, `fileBasePath`,
-`urlBasePath`, `serviceName`, `bearerToken` (back to the configured default), polling config,
+`urlBasePath`, `serviceName`, `clientName`, `bearerToken` (back to the configured default), polling config,
 `scenarioContextFileMap`, `executionTime` (restarted).
 
 **NOT reset (survives across scenarios and even across feature files):**
@@ -383,6 +402,7 @@ Gherkin keywords are interchangeable — a step registered as `@Then` can be wri
 | `Given that all file paths are relative to "<basePath>"` | prefix for every file argument (end it with `/`) |
 | `Given that all URLs are relative to "<basePath>"` | prefix for every request URL |
 | `Given that the service "<name>" is used` | sends the following requests to that web server (`server`, `management`, or a name from `cucumberTest.services`); use `server` to switch back |
+| `Given that the REST client "<name>" is used` | sends the following requests with that client (`default` or a name from `cucumberTest.clients`, name may be a context key); `default` clears the choice; unknown names fail with the list of known clients; independent of the service sentence |
 | `Given that the API path is "<uri>"` | stores the URI for "previously given URI" steps |
 | `Given that the following users and tokens are existing` + data table `\| user \| token \|` | fills the user→token map (token column is context-resolved) |
 | `Given that the user is "<user>"` | selects that user's bearer token |
@@ -1238,6 +1258,11 @@ constructor, so let the hooks reach it through a `by lazy` or `lateinit` propert
 not load `cucumberTest.scenario-context` or the default bearer token, and does not rebuild the client
 on a proxy change (call `configureClient()` for that); the library's REST glue does all of this when
 it is created.
+
+`restClient.client` returns the client selected by `Given that the REST client "<name>" is used`
+(else `default-client`). The client named by a service applies only if `targetUrlFor` calls
+`defaultTargetUrlFor`; an own `targetUrlFor` (glue override or `RestExecutorHooks`) that skips it gets no
+service client.
 
 ```kotlin
 class OrderSteps(
