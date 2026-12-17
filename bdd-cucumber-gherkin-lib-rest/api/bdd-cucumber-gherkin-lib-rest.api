@@ -31,6 +31,32 @@ public final class com/ragin/bdd/cucumber/rest/constants/CucumberRestConstants$U
 	public static final field PROTOCOL_SEPARATOR Ljava/lang/String;
 }
 
+public final class com/ragin/bdd/cucumber/rest/executor/RestExecutor {
+	public fun <init> (Lcom/ragin/bdd/cucumber/rest/httpclient/BddRestClient;Lcom/ragin/bdd/cucumber/config/BddProperties;Lcom/ragin/bdd/cucumber/utils/BddJsonUtils;Lkotlin/jvm/functions/Function0;Lcom/ragin/bdd/cucumber/rest/executor/RestExecutorHooks;)V
+	public synthetic fun <init> (Lcom/ragin/bdd/cucumber/rest/httpclient/BddRestClient;Lcom/ragin/bdd/cucumber/config/BddProperties;Lcom/ragin/bdd/cucumber/utils/BddJsonUtils;Lkotlin/jvm/functions/Function0;Lcom/ragin/bdd/cucumber/rest/executor/RestExecutorHooks;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun configureClient ()V
+	public final fun defaultExchange (Lorg/springframework/http/HttpMethod;Ljava/lang/String;Lorg/springframework/http/HttpHeaders;Ljava/lang/Object;)Lorg/springframework/http/ResponseEntity;
+	public final fun defaultHandleRestError (Ljava/lang/Throwable;)V
+	public final fun defaultPreparePath (Lio/cucumber/datatable/DataTable;)Ljava/lang/String;
+	public final fun defaultTargetUrlFor (Ljava/lang/String;)Ljava/lang/String;
+	public final fun execute (Lorg/springframework/http/HttpMethod;ZLio/cucumber/datatable/DataTable;)V
+	public static synthetic fun execute$default (Lcom/ragin/bdd/cucumber/rest/executor/RestExecutor;Lorg/springframework/http/HttpMethod;ZLio/cucumber/datatable/DataTable;ILjava/lang/Object;)V
+	public final fun executeFormData (Lio/cucumber/datatable/DataTable;Z)V
+	public final fun executeUrlEncoded (Lio/cucumber/datatable/DataTable;Z)V
+	public final fun poll (Lorg/springframework/http/HttpMethod;ZILjava/lang/String;)V
+	public static synthetic fun poll$default (Lcom/ragin/bdd/cucumber/rest/executor/RestExecutor;Lorg/springframework/http/HttpMethod;ZILjava/lang/String;ILjava/lang/Object;)V
+}
+
+public abstract interface class com/ragin/bdd/cucumber/rest/executor/RestExecutorHooks {
+	public abstract fun assertJsonEquals (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun exchange (Lorg/springframework/http/HttpMethod;Ljava/lang/String;Lorg/springframework/http/HttpHeaders;Ljava/lang/Object;)Lorg/springframework/http/ResponseEntity;
+	public abstract fun executeRequest (Lorg/springframework/http/HttpMethod;Z)V
+	public abstract fun handleRestError (Ljava/lang/Throwable;)V
+	public abstract fun preparePath (Lio/cucumber/datatable/DataTable;)Ljava/lang/String;
+	public abstract fun setLatestResponse (Lorg/springframework/http/ResponseEntity;)V
+	public abstract fun targetUrlFor (Ljava/lang/String;)Ljava/lang/String;
+}
+
 public final class com/ragin/bdd/cucumber/rest/extensions/DataTableExtensionKt {
 	public static final fun asMultiValueMap (Lio/cucumber/datatable/DataTable;)Lorg/springframework/util/MultiValueMap;
 	public static final fun asNonNullMap (Lio/cucumber/datatable/DataTable;)Ljava/util/Map;

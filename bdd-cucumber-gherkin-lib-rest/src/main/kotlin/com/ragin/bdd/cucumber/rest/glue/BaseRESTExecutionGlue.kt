@@ -1,39 +1,19 @@
 package com.ragin.bdd.cucumber.rest.glue
 
 import com.ragin.bdd.cucumber.config.BddProperties
-import com.ragin.bdd.cucumber.constants.BddReportConstants.Markers
 import com.ragin.bdd.cucumber.core.BaseCucumberCore
 import com.ragin.bdd.cucumber.core.ScenarioStateContext
-import com.ragin.bdd.cucumber.core.ScenarioStateContext.editableBody
-import com.ragin.bdd.cucumber.core.ScenarioStateContext.resolveEntry
-import com.ragin.bdd.cucumber.core.ScenarioStateContext.scenarioContextFileMap
 import com.ragin.bdd.cucumber.core.ScenarioStateContext.scenarioContextMap
-import com.ragin.bdd.cucumber.core.ScenarioStateContext.uriPath
-import com.ragin.bdd.cucumber.rest.extensions.asMultiValueMap
+import com.ragin.bdd.cucumber.rest.executor.RestExecutor
+import com.ragin.bdd.cucumber.rest.executor.RestExecutorHooks
 import com.ragin.bdd.cucumber.rest.httpclient.BddRestClient
-import com.ragin.bdd.cucumber.rest.utils.RequestLoggerUtils
-import com.ragin.bdd.cucumber.rest.utils.ServiceUrlResolver
-import com.ragin.bdd.cucumber.rest.utils.UrlUtils
-import com.ragin.bdd.cucumber.rest.utils.receivedResponse
 import com.ragin.bdd.cucumber.utils.BddJsonUtils
-import com.ragin.bdd.cucumber.utils.RESTCommunicationUtils.createHTTPHeader
-import com.ragin.bdd.cucumber.utils.RESTCommunicationUtils.prepareDynamicURLWithDataTable
 import io.cucumber.datatable.DataTable
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.core.env.Environment
-import org.springframework.core.io.ByteArrayResource
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
-import org.springframework.http.MediaType
-import org.springframework.http.MediaType.MULTIPART_FORM_DATA
 import org.springframework.http.ResponseEntity
-import org.springframework.util.LinkedMultiValueMap
-import org.springframework.util.MultiValueMap
-import org.springframework.web.client.HttpServerErrorException
-import java.util.concurrent.TimeUnit
-import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 
 abstract class BaseRESTExecutionGlue(
     jsonUtils: BddJsonUtils,
@@ -50,12 +30,16 @@ abstract class BaseRESTExecutionGlue(
      */
     @Autowired(required = false)
     protected var environment: Environment? = null
-    private val requestLogger = RequestLoggerUtils(options = bddProperties.logging)
 
-    private val serviceUrlResolver: ServiceUrlResolver? by lazy {
-        environment?.let { resolvedEnvironment ->
-            ServiceUrlResolver(environment = resolvedEnvironment, bddProperties = bddProperties)
-        }
+    // Lazy: `environment` is field-injected after construction.
+    private val restExecutor by lazy {
+        RestExecutor(
+            restClient = restClient,
+            bddProperties = bddProperties,
+            jsonUtils = jsonUtils,
+            environment = { environment },
+            hooks = glueHooks()
+        )
     }
 
     init {
@@ -101,21 +85,7 @@ abstract class BaseRESTExecutionGlue(
         httpMethod: HttpMethod,
         authorized: Boolean
     ) {
-        // Prepare a path with dynamic URLs from datatable
-        val path = preparePath(dataTable = dataTable)
-
-        // Prepare headers
-        val headers = createHTTPHeader(addAuthorisation = authorized)
-
-        val body: String? = editableBody
-
-        val requestBody = body.takeIf { httpMethod != HttpMethod.GET && !it.isNullOrEmpty() }
-        // Resolved outside of runCatching so that a configuration error surfaces as itself instead
-        // of being turned into a missing response by handleRestError.
-        val targetUrl = targetUrlFor(path = path)
-        requestLogger.logRequest(httpMethod = httpMethod, url = targetUrl, body = body, headers = headers)
-
-        sendAndStoreResponse(httpMethod = httpMethod, url = targetUrl, headers = headers, body = requestBody)
+        restExecutor.execute(httpMethod = httpMethod, authorized = authorized, dataTable = dataTable)
     }
 
     /**
@@ -126,38 +96,7 @@ abstract class BaseRESTExecutionGlue(
      * @param authorized    should the request execute authorized or unauthorized (true = authorized)
      */
     protected fun executeFormDataRequest(dataTable: DataTable, authorized: Boolean) {
-        val path = preparePath(dataTable = DataTable.emptyDataTable())
-
-        // Prepare headers
-        val headers = createHTTPHeader(addAuthorisation = authorized)
-        headers.contentType = MULTIPART_FORM_DATA
-
-        val formDataMap: MultiValueMap<String, Any> = LinkedMultiValueMap()
-        dataTable.asMultiValueMap().forEach { entry ->
-            for (entryItem in entry.value) {
-                val resolvedEntry = resolveEntry(key = entryItem)
-                val byteArray = scenarioContextFileMap[entryItem]
-                if (byteArray != null) {
-                    formDataMap.add(
-                        entry.key,
-                        object : ByteArrayResource(byteArray) {
-                            override fun getFilename(): String {
-                                return resolvedEntry
-                            }
-                        }
-                    )
-                } else {
-                    formDataMap.add(entry.key, resolvedEntry)
-                }
-            }
-        }
-
-        // Resolved outside of runCatching so that a configuration error surfaces as itself instead
-        // of being turned into a missing response by handleRestError.
-        val targetUrl = targetUrlFor(path = path)
-        requestLogger.logRequest(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers)
-
-        sendAndStoreResponse(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers, body = formDataMap)
+        restExecutor.executeFormData(dataTable = dataTable, authorized = authorized)
     }
 
     /**
@@ -167,43 +106,11 @@ abstract class BaseRESTExecutionGlue(
      * @param authorized    should the request execute authorized or unauthorized (true = authorized)
      */
     protected fun executeUrlEncodedRequest(dataTable: DataTable, authorized: Boolean) {
-        // Prepare a path with dynamic URLs from datatable
-        val path = preparePath(dataTable = dataTable)
-
-        // Prepare headers
-        val headers = createHTTPHeader(addAuthorisation = authorized)
-        headers.contentType = MediaType.APPLICATION_FORM_URLENCODED
-
-        val dataTableRowList = dataTable.asMaps(String::class.java, String::class.java)
-        val map: MultiValueMap<String, String> = LinkedMultiValueMap()
-        dataTableRowList.forEach { list ->
-            if (!list["Value"].isNullOrEmpty()) {
-                val key = scenarioContextMap[list["Key"]] ?: list["Key"]
-                val value = scenarioContextMap[list["Value"]] ?: list["Value"]
-                if (!key.isNullOrEmpty() && !value.isNullOrEmpty()) {
-                    map.add(key, value)
-                }
-            }
-        }
-
-        // Resolved outside of runCatching so that a configuration error surfaces as itself instead
-        // of being turned into a missing response by handleRestError.
-        val targetUrl = targetUrlFor(path = path)
-        requestLogger.logRequest(
-            httpMethod = HttpMethod.POST,
-            url = targetUrl,
-            headers = headers,
-            encodedDataMap = map
-        )
-
-        sendAndStoreResponse(httpMethod = HttpMethod.POST, url = targetUrl, headers = headers, body = map)
+        restExecutor.executeUrlEncoded(dataTable = dataTable, authorized = authorized)
     }
 
     /**
-     * Sends the prepared request (path from `uriPath`, body from `editableBody`) until the response has the
-     * expected status code and, if given, a body equal to [expectedBody]. Uses the polling configuration of the
-     * scenario: at most `numberOfPolls` attempts, `pollEverySeconds` apart. With 0 attempts configured, it only
-     * checks the latest response. Fails if polling is not configured (`numberOfPolls` not set).
+     * Sends the prepared request until the response matches, see [RestExecutor.poll].
      *
      * Final on purpose: it calls the open `executeRequest` for each attempt, but adds no override point of its own.
      *
@@ -220,79 +127,16 @@ abstract class BaseRESTExecutionGlue(
         expectedStatusCode: Int,
         expectedBody: String? = null
     ) {
-        assertNotEquals(
-            actual = ScenarioStateContext.polling.numberOfPolls,
-            illegal = -1,
-            message = "Please configure max number of polls!"
+        restExecutor.poll(
+            httpMethod = httpMethod,
+            authorized = authorized,
+            expectedStatusCode = expectedStatusCode,
+            expectedBody = expectedBody
         )
-
-        val maximumPolls = ScenarioStateContext.polling.numberOfPolls
-        var attempts = 0
-        var mismatch: Throwable? = null
-        while (attempts < maximumPolls) {
-            if (attempts > 0) {
-                TimeUnit.SECONDS.sleep(ScenarioStateContext.polling.pollEverySeconds)
-            }
-            attempts++
-            executeRequest(
-                httpMethod = httpMethod,
-                authorized = authorized
-            )
-            requestLogger.logPollAttempt(attempt = attempts, maximumAttempts = maximumPolls)
-
-            mismatch = runCatching {
-                assertResponseMatches(expectedStatusCode = expectedStatusCode, expectedBody = expectedBody)
-            }.exceptionOrNull()
-            if (mismatch == null) {
-                break
-            }
-        }
-
-        reporter.summary(line = "${Markers.POLL} polling finished after $attempts of $maximumPolls attempts")
-
-        // No attempt configured: check the latest response once.
-        if (attempts == 0) {
-            assertResponseMatches(expectedStatusCode = expectedStatusCode, expectedBody = expectedBody)
-        }
-        mismatch?.let { throw it }
-    }
-
-    private fun assertResponseMatches(expectedStatusCode: Int, expectedBody: String?) {
-        if (!expectedBody.isNullOrEmpty()) {
-            assertJSONisEqual(
-                expected = expectedBody,
-                actual = receivedResponse().body
-            )
-        }
-        val actualStatusCode = receivedResponse().statusCode.value()
-        assertEquals(
-            expected = expectedStatusCode,
-            actual = actualStatusCode,
-            message = "Expected status code $expectedStatusCode but was $actualStatusCode"
-        )
-    }
-
-    private fun sendAndStoreResponse(httpMethod: HttpMethod, url: String, headers: HttpHeaders, body: Any?) {
-        // A call that fails without a response must not leave the previous one behind. Cleared directly, not via
-        // the open setLatestResponse, so overrides see no extra call.
-        ScenarioStateContext.latestResponse = null
-        val startedAt = System.currentTimeMillis()
-        runCatching {
-            setLatestResponse(
-                latestResponse = exchange(httpMethod = httpMethod, url = url, headers = headers, body = body)
-            )
-        }.onFailure { error ->
-            handleRestError(error = error)
-        }
-        requestLogger.logResponse(durationMillis = System.currentTimeMillis() - startedAt)
     }
 
     /**
-     * Sends the request and returns the response whatever its status, so that a 4xx or 5xx is
-     * checked by the steps instead of failing the call.
-     *
-     * Not the reified Kotlin extensions of the client: inlined into a lambda, Kotlin generates a class that
-     * the JVM rejects on getDeclaringClass(), which Cucumber 8 calls for every glue class.
+     * Sends the request and returns the response whatever its status, see [RestExecutor.defaultExchange].
      *
      * @param body  request body, or `null` to send none
      */
@@ -302,75 +146,73 @@ abstract class BaseRESTExecutionGlue(
         headers: HttpHeaders,
         body: Any?
     ): ResponseEntity<String> {
-        val request = restClient.client.method(httpMethod).uri(url).headers { it.addAll(headers) }
-        if (body != null) {
-            request.body(body)
-        }
-        return request.exchangeForRequiredValue { _, response ->
-            ResponseEntity(response.bodyTo(String::class.java), response.headers, response.statusCode)
-        }
+        return restExecutor.defaultExchange(httpMethod = httpMethod, url = url, headers = headers, body = body)
     }
 
     /**
-     * Builds the URL the request is sent to.
-     *
-     * The service is picked from the path or from the service the scenario selected explicitly.
-     * When no service matches, the URL is built from `cucumbertest.server.*` exactly as before,
-     * which keeps a relative path relative so that the REST client resolves it against the
-     * application under test.
+     * Builds the URL the request is sent to, see [RestExecutor.defaultTargetUrlFor].
      *
      * @param path  requested path with all placeholders already replaced
      * @return absolute or relative URL to call
      */
     protected fun targetUrlFor(path: String): String {
-        val service = serviceUrlResolver?.resolveFor(
-            relativePath = UrlUtils.appendPathElements(path = "", ScenarioStateContext.urlBasePath, path),
-            explicitServiceName = ScenarioStateContext.serviceName
-        )
-
-        if (service != null) {
-            return UrlUtils.fullURLFor(
-                path = path,
-                protocol = service.protocol,
-                host = service.host,
-                port = service.port,
-                servicePath = service.basePath
-            )
-        }
-
-        return UrlUtils.fullURLFor(
-            path = path,
-            protocol = bddProperties.server?.protocol,
-            host = bddProperties.server?.host,
-            port = bddProperties.server?.port
-        )
+        return restExecutor.defaultTargetUrlFor(path = path)
     }
 
     protected fun preparePath(dataTable: DataTable): String {
-        val path: String = if (!dataTable.isEmpty) {
-            prepareDynamicURLWithDataTable(dataTable = dataTable)
-        } else {
-            uriPath
-        }
-
-        return UrlUtils.replacePathPlaceholders(path = resolveEntry(key = path))
+        return restExecutor.defaultPreparePath(dataTable = dataTable)
     }
 
     protected fun handleRestError(error: Throwable) {
-        when (error) {
-            is HttpServerErrorException ->
-                setLatestResponse(
-                    latestResponse = ResponseEntity(
-                        error.responseBodyAsString,
-                        error.statusCode
-                    )
-                )
+        restExecutor.defaultHandleRestError(error = error)
+    }
 
-            else -> log.error(throwable = error) { "Error during REST call execution" }
+    /**
+     * Forwards every hook to this glue's own, possibly overridden, member. An object expression, not a nested
+     * class: the architecture rules treat every class in the glue package as a glue class.
+     */
+    private fun glueHooks(): RestExecutorHooks {
+        return object : RestExecutorHooks {
+            override fun preparePath(dataTable: DataTable): String {
+                return this@BaseRESTExecutionGlue.preparePath(dataTable = dataTable)
+            }
+
+            override fun targetUrlFor(path: String): String {
+                return this@BaseRESTExecutionGlue.targetUrlFor(path = path)
+            }
+
+            override fun setLatestResponse(latestResponse: ResponseEntity<String>?) {
+                this@BaseRESTExecutionGlue.setLatestResponse(latestResponse = latestResponse)
+            }
+
+            override fun handleRestError(error: Throwable) {
+                this@BaseRESTExecutionGlue.handleRestError(error = error)
+            }
+
+            override fun exchange(
+                httpMethod: HttpMethod,
+                url: String,
+                headers: HttpHeaders,
+                body: Any?
+            ): ResponseEntity<String> {
+                return this@BaseRESTExecutionGlue.exchange(
+                    httpMethod = httpMethod,
+                    url = url,
+                    headers = headers,
+                    body = body
+                )
+            }
+
+            override fun executeRequest(httpMethod: HttpMethod, authorized: Boolean) {
+                this@BaseRESTExecutionGlue.executeRequest(httpMethod = httpMethod, authorized = authorized)
+            }
+
+            override fun assertJsonEquals(expected: String?, actual: String?) {
+                assertJSONisEqual(expected = expected, actual = actual)
+            }
         }
     }
 
-    companion object {
-        private val log = KotlinLogging.logger { }
-    }
+    // Empty, but public in released versions: removing it would break the binary API.
+    companion object
 }
