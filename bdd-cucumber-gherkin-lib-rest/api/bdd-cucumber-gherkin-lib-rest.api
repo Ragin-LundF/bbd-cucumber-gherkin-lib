@@ -110,6 +110,7 @@ public class com/ragin/bdd/cucumber/rest/glue/GivenRESTStateGlue : com/ragin/bdd
 	public fun givenThatStoredRequestBodyInContextMapHasBeenReset ()V
 	public fun givenThatTheBodyOfRequestIs (Ljava/lang/String;)V
 	public fun givenThatTheFileIsUsedAsTheBody (Ljava/lang/String;)V
+	public fun givenThatTheRestClientIsUsed (Ljava/lang/String;)V
 	public fun givenThatTheServiceIsUsed (Ljava/lang/String;)V
 	public fun givenThatTheUserIs (Ljava/lang/String;)V
 	public fun givenThatUsersAndTokensExisting (Lio/cucumber/datatable/DataTable;)V

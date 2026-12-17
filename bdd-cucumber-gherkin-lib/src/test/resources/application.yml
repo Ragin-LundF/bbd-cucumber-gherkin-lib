@@ -29,6 +29,12 @@ cucumberTest:
     port: -1
   ssl:
     disableCheck: false
+  # Named REST clients for the client sentence. ClientNameHeaderRestClient adds each one's name as a header.
+  clients:
+    partner:
+      disable-check: false
+    audit:
+      disable-check: false
   # Both are off by default. They are switched on here so the library's own report demonstrates
   # them, and so the header obfuscation is exercised end to end by every authorized scenario.
   logging:

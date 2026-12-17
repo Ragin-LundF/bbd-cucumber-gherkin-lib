@@ -18,7 +18,8 @@ import org.springframework.web.client.RestClient
  * application under test; without a local web server they stay relative and only absolute URLs work.
  *
  * Besides the built-in client `default`, every client named under `cucumbertest.clients.<name>` exists.
- * Each one is built on first use and then reused.
+ * Each one is built on first use and then reused. The sentence `Given that the REST client {string} is used`
+ * selects one for the rest of the scenario.
  *
  * Registered by `RestClientBeanConfig`. Define your own bean of this type to replace it, for example a
  * subclass that overrides [customize].
@@ -134,7 +135,8 @@ open class BddRestClient(
         if (name == DEFAULT_CLIENT) {
             return ClientHttpRequestFactory(bddProperties = bddProperties)
         }
-        val settings = requireNotNull(value = bddProperties.clients[name]) { unknownClientMessage(name = name) }
+        bddProperties.requireKnownClient(name = name)
+        val settings = bddProperties.clients.getValue(name)
         return ClientHttpRequestFactory(
             bddProperties = bddProperties,
             sslContext = settings.sslBundle?.let { bundleName -> sslContextOf(bundleName = bundleName, name = name) },
@@ -150,10 +152,5 @@ open class BddRestClient(
                 "Define the bundle under spring.ssl.bundle.*."
         }
         return sslBundles.getBundle(bundleName).createSslContext()
-    }
-
-    private fun unknownClientMessage(name: String): String {
-        val knownNames = (bddProperties.clients.keys + DEFAULT_CLIENT).sorted().joinToString(separator = ", ")
-        return "Unknown REST client '$name'. Known clients: $knownNames"
     }
 }

@@ -4,6 +4,7 @@ import com.ragin.bdd.cucumber.config.BddProperties
 import com.ragin.bdd.cucumber.core.BaseCucumberCore
 import com.ragin.bdd.cucumber.core.ScenarioStateContext
 import com.ragin.bdd.cucumber.rest.extensions.asNonNullMap
+import com.ragin.bdd.cucumber.rest.httpclient.requireKnownClient
 import com.ragin.bdd.cucumber.utils.BddJsonUtils
 import io.cucumber.datatable.DataTable
 import io.cucumber.java.en.Given
@@ -52,6 +53,23 @@ class GivenRESTStateGlue(jsonUtils: BddJsonUtils, bddProperties: BddProperties) 
     @Given("that the service {string} is used")
     fun givenThatTheServiceIsUsed(serviceName: String) {
         ScenarioStateContext.serviceName = ScenarioStateContext.resolveEntry(key = serviceName)
+    }
+
+    /**
+     * Defines the REST client that the following requests of this scenario are sent with.
+     *
+     * The client names are `default` (the built-in client) plus every name configured under
+     * `cucumbertest.clients`. `default` clears the choice: the following requests use the automatic choice again
+     * (`cucumbertest.default-client`), as at the start of every scenario.
+     *
+     * @param clientName    name of the client, or a scenario context key holding it
+     * @throws IllegalArgumentException if the name is not a known client; the message lists the known ones.
+     */
+    @Given("that the REST client {string} is used")
+    fun givenThatTheRestClientIsUsed(clientName: String) {
+        val resolvedName = ScenarioStateContext.resolveEntry(key = clientName)
+        bddProperties.requireKnownClient(name = resolvedName)
+        ScenarioStateContext.clientName = resolvedName.takeUnless { it == BddProperties.DEFAULT_CLIENT }
     }
 
     /**
