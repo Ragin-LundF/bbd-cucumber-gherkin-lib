@@ -8,8 +8,10 @@ import org.springframework.http.ResponseEntity
 /**
  * The points where the [RestExecutor] calls back into the glue, so glue overrides keep working.
  *
- * An implementation that wants the library behaviour for a hook delegates to the matching `default*`
- * function of the executor.
+ * For the library behaviour of a hook, an implementation delegates to [RestExecutor.defaultPreparePath],
+ * [RestExecutor.defaultTargetUrlFor], [RestExecutor.defaultHandleRestError] or [RestExecutor.defaultExchange].
+ * The other three have no `default*` function: store the response in `ScenarioStateContext.latestResponse`,
+ * call [RestExecutor.execute], or compare with `BddJsonUtils.assertJsonEquals`.
  */
 interface RestExecutorHooks {
     /**

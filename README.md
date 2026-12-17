@@ -132,6 +132,11 @@ dependencies {
 It needs Docker as well and is not part of the bundle either. Without Cucumber, use
 `bdd-cucumber-gherkin-lib-security-cve-core` instead. See [its README](bdd-cucumber-gherkin-lib-security-cve/README.md).
 
+### Limits
+
+Parallel scenarios are not supported. The scenario state (`ScenarioStateContext`) is global and shared by all
+scenarios, so keep `cucumber.execution.parallel.enabled` off.
+
 ## Documentation
 
 Full documentation lives in the **[Wiki](https://github.com/Ragin-LundF/bbd-cucumber-gherkin-lib/wiki)**.

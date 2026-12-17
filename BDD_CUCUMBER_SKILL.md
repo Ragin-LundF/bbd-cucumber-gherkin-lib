@@ -192,6 +192,8 @@ paths, selected service, bearer token (back to the configured default), polling 
 context, execution timer.
 **Survives scenarios and feature files:** `scenarioContextMap`, user/token map, `uriPath`, proxy.
 → Set the API path inside the scenario; set base paths in `Background:`.
+**Parallel scenarios are not supported:** the state is global and shared, so never enable
+`cucumber.execution.parallel.enabled`.
 
 ### Placeholders and resolution
 

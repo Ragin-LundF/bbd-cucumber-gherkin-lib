@@ -21,6 +21,10 @@ Both were due for removal in 4.0.0 and are removed now as a one-time exception t
 - The shared `BddRestClient` is no longer rebuilt for every glue instance of every scenario, only when the proxy
   changes (proxy sentence, security scan). This saves a new connection pool per scenario in large suites, and
   connections are now reused across scenarios. The client is built on first use instead of in the constructor.
+- `BaseRESTExecutionGlue` has a new `protected final fun executePollRequestUntilResponseIsEqual`. A subclass that
+  already declares a function with this name (for example copied from the old private poll loop) no longer compiles
+  (`overrides final`), or its calls with named arguments can become ambiguous; an already compiled subclass fails when
+  the class is loaded until it is recompiled. Rename your function or call the one of the base class.
 
 ## New features
 
@@ -28,6 +32,54 @@ Both were due for removal in 4.0.0 and are removed now as a one-time exception t
 `BddRestClient` has a new hook `protected open fun customize(builder: RestClient.Builder)`, called before every build
 of the client. Subclass `BddRestClient`, override `customize` (for example to set up mutual TLS with a Spring SSL
 bundle) and register the subclass as a bean; it replaces the default one. See the KDoc of `customize` for an example.
+
+### Poll from your own glue
+Own glue on top of `BaseRESTExecutionGlue` can poll through the protected function
+`executePollRequestUntilResponseIsEqual`. It sends the prepared request (path from `uriPath`, body from
+`editableBody`) until the status code and, if given, the body match, with the polling configuration of the scenario.
+```kotlin
+@When("I wait until the order is shipped")
+fun waitUntilShipped() {
+    executePollRequestUntilResponseIsEqual(
+        httpMethod = HttpMethod.GET,
+        authorized = true,
+        expectedStatusCode = 200,
+        expectedBody = """{"status": "SHIPPED"}"""
+    )
+}
+```
+
+### Use the REST core without subclassing: `RestExecutor`
+The new public class `RestExecutor` (package `com.ragin.bdd.cucumber.rest.executor`) sends requests, polls and stores
+the response in the `ScenarioStateContext`, without a glue base class. Pass `hooks = null` for the library behaviour,
+or implement `RestExecutorHooks` to change single steps. For the library behaviour of a hook, the executor has
+`defaultPreparePath`, `defaultTargetUrlFor`, `defaultHandleRestError` and `defaultExchange`; for the other three hooks
+it is `ScenarioStateContext.latestResponse = it`, `executor.execute(httpMethod, authorized)` and
+`jsonUtils.assertJsonEquals(...)`. The executor takes the hooks in its constructor, so let the hooks reach it through a
+`by lazy` or `lateinit` property.
+```kotlin
+class OrderSteps(
+    restClient: BddRestClient,
+    bddProperties: BddProperties,
+    jsonUtils: BddJsonUtils,
+    environment: Environment
+) {
+    private val executor = RestExecutor(
+        restClient = restClient,
+        bddProperties = bddProperties,
+        jsonUtils = jsonUtils,
+        environment = { environment },
+        hooks = null
+    )
+
+    @When("I send the order")
+    fun sendOrder() {
+        executor.execute(httpMethod = HttpMethod.POST, authorized = true)
+    }
+}
+```
+`BaseRESTExecutionGlue` now uses a `RestExecutor` itself. Subclasses keep working unchanged, and their overrides (for
+example of `preparePath`, `targetUrlFor`, `setLatestResponse` or `handleRestError`) still take effect.
 
 # Release 4.0.0
 

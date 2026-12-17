@@ -111,6 +111,9 @@ Available glue constants:
 `GLUE_PROPERTY_VALUES_SECURITY` is not folded into the other values: **append** it to one of them,
 and only for the runner that executes the scan (§7).
 
+**Parallel scenarios are not supported.** The scenario state (`ScenarioStateContext`, §3.1) is global
+and shared by all scenarios. Never set `cucumber.execution.parallel.enabled=true`.
+
 ### 2.3 Spring context class
 
 One class per test module, annotated `@CucumberContextConfiguration`. It wires the Spring Boot app,
@@ -1164,7 +1167,8 @@ Feature: CVE scan
 
 1. **Reuse existing sentences.** Check §4 before writing glue code. If a sentence is genuinely
    missing and you must add one, put it in the project's own glue package, follow the existing
-   phrasing style, and register the package in the runner's `GLUE_PROPERTY_NAME`.
+   phrasing style, and register the package in the runner's `GLUE_PROPERTY_NAME`. For REST calls in
+   own glue, see §8.1.
 2. **No hard-coded dynamic values.** UUIDs, timestamps, generated ids → matcher or context.
    Hard-coded "today" strings are a bug.
 3. **Keep scenarios business-readable.** A scenario describes behaviour, not HTTP mechanics.
@@ -1190,6 +1194,72 @@ Feature: CVE scan
     why the finding was assessed and accepted. Fix the finding instead (§7). The same applies to the CVE scan (§7a):
     never lower its severity; upgrade the library, and add to `vulnerabilities.ignored-ids` only
     with a comment stating why the vulnerability is not exploitable.
+
+### 8.1 REST calls in own glue
+
+Own glue never declares a step or hook in a parent class (Cucumber aborts the run) and reuses the
+library's request code instead of calling the API by hand. Two ways:
+
+**Extend `BaseRESTExecutionGlue`.** The protected `executeRequest`, `executeFormDataRequest`,
+`executeUrlEncodedRequest` and `executePollRequestUntilResponseIsEqual` use the path, headers and
+polling configuration of the scenario; `executeRequest` and the poll send `editableBody`, the form
+requests send the data table. Overrides (for example of `preparePath`, `targetUrlFor`,
+`setLatestResponse` or `handleRestError`) take effect. Do not declare an own function named
+`executePollRequestUntilResponseIsEqual`; it is final in the base class.
+
+```kotlin
+class OrderGlue(
+    jsonUtils: BddJsonUtils,
+    bddProperties: BddProperties,
+    restClient: BddRestClient
+) : BaseRESTExecutionGlue(jsonUtils = jsonUtils, bddProperties = bddProperties, restClient = restClient) {
+    @When("I wait until the order is shipped")
+    fun waitUntilShipped() {
+        executePollRequestUntilResponseIsEqual(
+            httpMethod = HttpMethod.GET,
+            authorized = true,
+            expectedStatusCode = 200,
+            expectedBody = """{"status": "SHIPPED"}"""
+        )
+    }
+}
+```
+
+The poll needs the polling `Given`s of §4.1 (it fails if the number of polls is not set).
+
+**Use `RestExecutor` without subclassing** (package `com.ragin.bdd.cucumber.rest.executor`). It has
+`execute`, `executeFormData`, `executeUrlEncoded` and `poll`, and stores the response in the
+`ScenarioStateContext` like the library sentences. `hooks = null` gives the library behaviour;
+implement `RestExecutorHooks` to change single steps. For the library behaviour of the other hooks,
+use `defaultPreparePath`, `defaultTargetUrlFor`, `defaultHandleRestError` and `defaultExchange` of
+the executor, and `ScenarioStateContext.latestResponse = it`, `executor.execute(httpMethod, authorized)`
+and `jsonUtils.assertJsonEquals(...)` for the other three. The executor takes the hooks in its
+constructor, so let the hooks reach it through a `by lazy` or `lateinit` property. The executor does
+not load `cucumberTest.scenario-context` or the default bearer token, and does not rebuild the client
+on a proxy change (call `configureClient()` for that); the library's REST glue does all of this when
+it is created.
+
+```kotlin
+class OrderSteps(
+    restClient: BddRestClient,
+    bddProperties: BddProperties,
+    jsonUtils: BddJsonUtils,
+    environment: Environment
+) {
+    private val executor = RestExecutor(
+        restClient = restClient,
+        bddProperties = bddProperties,
+        jsonUtils = jsonUtils,
+        environment = { environment },
+        hooks = null
+    )
+
+    @When("I send the order")
+    fun sendOrder() {
+        executor.execute(httpMethod = HttpMethod.POST, authorized = true)
+    }
+}
+```
 
 ## 9. Checklist before you finish
 
