@@ -10,6 +10,10 @@ the classpath. The `BddRestClient` is now only created when `BddProperties` is r
 without it. Cucumber contexts are unchanged, as long as `BddProperties` is registered in the test configuration
 (e.g. with `@ConfigurationPropertiesScan`) as before.
 
+## Important Update Libraries
+- Spring Boot from 4.2.0 to 4.2.1
+- Tomcat pin of the test demo application removed, Spring Boot 4.2.1 manages 11.0.30 (tests only)
+
 # Release 4.1.0
 
 ## Breaking changes
