@@ -1,3 +1,19 @@
+# Release 4.2.0
+
+## Bugfixes
+
+### Spring Boot test contexts without the library properties failed to start
+The auto-configured `BddRestClient` needs `BddProperties`, which a project registers with
+`@ConfigurationPropertiesScan("com.ragin.bdd.cucumber.config")` on its Cucumber context only. Every other
+`@SpringBootTest` context of the project failed with a missing `BddProperties` bean as soon as the REST module was on
+the classpath. The `BddRestClient` is now only created when `BddProperties` is registered; other contexts start
+without it. Cucumber contexts are unchanged, as long as `BddProperties` is registered in the test configuration
+(e.g. with `@ConfigurationPropertiesScan`) as before.
+
+## Important Update Libraries
+- Spring Boot from 4.2.0 to 4.2.1
+- Tomcat pin of the test demo application removed, Spring Boot 4.2.1 manages 11.0.30 (tests only)
+
 # Release 4.1.0
 
 ## Breaking changes

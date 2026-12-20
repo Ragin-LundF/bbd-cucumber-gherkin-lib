@@ -44,8 +44,6 @@ dependencies {
     testImplementation(libs.jakarta.validation)
     testImplementation(libs.spring.boot.starter.actuator)
     testImplementation(libs.spring.boot.starter.web)
-    // the embedded Tomcat of the demo application, raised above the version Spring Boot manages - see libs.versions.toml
-    testImplementation(libs.bundles.tomcat)
     testImplementation(libs.spring.boot.starter.data.jpa)
     testImplementation(libs.spring.boot.starter.liquibase)
     testImplementation(libs.spring.boot.rest.test.client)
