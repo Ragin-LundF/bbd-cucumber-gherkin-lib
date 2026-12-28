@@ -112,4 +112,4 @@ kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
 kover = "org.jetbrains.kotlinx.kover:0.9.11"
 detekt = { id = "dev.detekt", version.ref = "detekt" }
-version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"
+version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.3"
